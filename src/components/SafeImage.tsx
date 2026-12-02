@@ -1,0 +1,61 @@
+import { useState } from 'react';
+import { Layers } from 'lucide-react';
+
+interface SafeImageProps {
+  src: string;
+  alt: string;
+  fallbackTitle: string;
+  fallbackSubtitle?: string;
+  className?: string;
+  loading?: 'eager' | 'lazy';
+}
+
+export function SafeImage({
+  src,
+  alt,
+  fallbackTitle,
+  fallbackSubtitle,
+  className = '',
+  loading = 'lazy',
+}: SafeImageProps) {
+  const [failed, setFailed] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+
+  if (!src || failed) {
+    return (
+      <div
+        role="img"
+        aria-label={alt}
+        className={`flex flex-col justify-between bg-gradient-to-br from-slate-100 via-slate-50 to-blue-50/70 dark:from-[#151C2C] dark:via-[#111622] dark:to-[#162038] p-6 sm:p-8 ${className}`}
+      >
+        <div className="flex items-center justify-between text-slate-400 dark:text-slate-500">
+          <Layers className="h-5 w-5" aria-hidden="true" />
+          {fallbackSubtitle && (
+            <span className="font-mono text-xs tracking-tight">{fallbackSubtitle}</span>
+          )}
+        </div>
+        <div>
+          <p className="font-display text-xl sm:text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-100 leading-snug">
+            {fallbackTitle}
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className={`relative overflow-hidden bg-slate-100 dark:bg-[#151C2C] ${className}`}>
+      <img
+        src={src}
+        alt={alt}
+        loading={loading}
+        referrerPolicy="no-referrer"
+        onLoad={() => setLoaded(true)}
+        onError={() => setFailed(true)}
+        className={`h-full w-full object-cover transition-opacity duration-300 ${
+          loaded ? 'opacity-100' : 'opacity-0'
+        }`}
+      />
+    </div>
+  );
+}

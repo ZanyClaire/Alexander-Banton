@@ -1,0 +1,428 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---------------------------------------------------------
+    // Hardened Global Primitives
+    // ---------------------------------------------------------
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'alexanderbanton850@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerifiedUser() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidStringList(listVal, maxLen) {
+      return listVal is list &&
+        listVal.size() <= maxLen &&
+        (listVal.size() == 0 || (listVal[0] is string && listVal[0].size() >= 1 && listVal[0].size() <= 120));
+    }
+
+    function isValidOptionalUrl(val, maxLen) {
+      return val is string &&
+        val.size() <= maxLen &&
+        (val == '' || val.matches('^https?://.*') || val.matches('^/src/assets/images/.*'));
+    }
+
+    function isValidImageSource(val) {
+      return val is string &&
+        val.size() <= 140000 && (
+          val == '' ||
+          (val.size() <= 500 && (val.matches('^https?://.*') || val.matches('^/src/assets/images/.*'))) ||
+          (val.size() >= 24 && (
+            val[0:23] == 'data:image/jpeg;base64,' ||
+            val[0:23] == 'data:image/webp;base64,' ||
+            val[0:22] == 'data:image/png;base64,'
+          ))
+        );
+    }
+
+    function isValidImageList(listVal, maxLen) {
+      return listVal is list &&
+        listVal.size() <= maxLen &&
+        (listVal.size() == 0 || isValidImageSource(listVal[0]));
+    }
+
+    // ---------------------------------------------------------
+    // Entity Validation Blueprints (Anti-Update-Gap)
+    // ---------------------------------------------------------
+    function isValidProject(data) {
+      return data.keys().hasAll([
+          'title', 'summary', 'description', 'category', 'year', 'role',
+          'liveUrl', 'repoUrl', 'imageUrl', 'techStack', 'highlights',
+          'featured', 'published', 'views', 'ownerId', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'title', 'summary', 'description', 'problem', 'solution', 'impact',
+          'category', 'year', 'role', 'liveUrl', 'repoUrl', 'imageUrl',
+          'galleryImages', 'techStack', 'highlights', 'featured', 'published',
+          'views', 'demoClicks', 'repoClicks', 'ownerId', 'createdAt', 'updatedAt'
+        ]) &&
+        data.title is string && data.title.size() >= 2 && data.title.size() <= 100 &&
+        data.summary is string && data.summary.size() >= 10 && data.summary.size() <= 240 &&
+        data.description is string && data.description.size() >= 10 && data.description.size() <= 2500 &&
+        (!('problem' in data) || (data.problem is string && data.problem.size() <= 600)) &&
+        (!('solution' in data) || (data.solution is string && data.solution.size() <= 600)) &&
+        (!('impact' in data) || (data.impact is string && data.impact.size() <= 600)) &&
+        data.category is string && data.category.size() >= 2 && data.category.size() <= 40 && data.category.matches('^[a-zA-Z0-9][a-zA-Z0-9 &/+-]*$') &&
+        data.year is string && data.year.size() == 4 && data.year.matches('^20[0-9]{2}$') &&
+        data.role is string && data.role.size() >= 2 && data.role.size() <= 80 &&
+        isValidOptionalUrl(data.liveUrl, 300) &&
+        isValidOptionalUrl(data.repoUrl, 300) &&
+        isValidImageSource(data.imageUrl) &&
+        (!('galleryImages' in data) || isValidImageList(data.galleryImages, 4)) &&
+        isValidStringList(data.techStack, 8) &&
+        isValidStringList(data.highlights, 6) &&
+        data.featured is bool &&
+        data.published is bool &&
+        data.views is int && data.views >= 0 && data.views <= 10000000 &&
+        (!('demoClicks' in data) || (data.demoClicks is int && data.demoClicks >= 0 && data.demoClicks <= 10000000)) &&
+        (!('repoClicks' in data) || (data.repoClicks is int && data.repoClicks >= 0 && data.repoClicks <= 10000000)) &&
+        data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidMilestone(data) {
+      return data.keys().hasAll([
+          'title', 'organization', 'period', 'kind', 'description',
+          'credentialUrl', 'sortOrder', 'published', 'ownerId', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'title', 'organization', 'period', 'kind', 'description',
+          'credentialUrl', 'sortOrder', 'published', 'ownerId', 'createdAt', 'updatedAt'
+        ]) &&
+        data.title is string && data.title.size() >= 2 && data.title.size() <= 120 &&
+        data.organization is string && data.organization.size() >= 2 && data.organization.size() <= 100 &&
+        data.period is string && data.period.size() >= 2 && data.period.size() <= 40 &&
+        data.kind is string && data.kind in ['Education', 'Certification', 'Achievement'] &&
+        data.description is string && data.description.size() >= 10 && data.description.size() <= 500 &&
+        isValidOptionalUrl(data.credentialUrl, 300) &&
+        data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 1000 &&
+        data.published is bool &&
+        data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPortfolioSettings(data) {
+      return data.keys().hasAll([
+          'resumeUrl', 'resumeLabel', 'availabilityText', 'githubUrl', 'linkedinUrl', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'resumeUrl', 'resumeLabel', 'availabilityText', 'githubUrl', 'linkedinUrl', 'customCategories', 'updatedAt'
+        ]) &&
+        isValidOptionalUrl(data.resumeUrl, 500) &&
+        data.resumeLabel is string && data.resumeLabel.size() >= 2 && data.resumeLabel.size() <= 40 &&
+        data.availabilityText is string && data.availabilityText.size() >= 2 && data.availabilityText.size() <= 80 &&
+        isValidOptionalUrl(data.githubUrl, 300) &&
+        isValidOptionalUrl(data.linkedinUrl, 300) &&
+        (!('customCategories' in data) || isValidStringList(data.customCategories, 20)) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAnalyticsSummary(data) {
+      return data.keys().hasAll(['totalViews', 'desktopViews', 'mobileViews', 'projectOpens', 'updatedAt']) &&
+        data.keys().hasOnly([
+          'totalViews', 'desktopViews', 'mobileViews', 'projectOpens', 'demoClicks', 'repoClicks', 'updatedAt'
+        ]) &&
+        data.totalViews is int && data.totalViews >= 0 && data.totalViews <= 100000000 &&
+        data.desktopViews is int && data.desktopViews >= 0 && data.desktopViews <= 100000000 &&
+        data.mobileViews is int && data.mobileViews >= 0 && data.mobileViews <= 100000000 &&
+        data.projectOpens is int && data.projectOpens >= 0 && data.projectOpens <= 100000000 &&
+        (!('demoClicks' in data) || (data.demoClicks is int && data.demoClicks >= 0 && data.demoClicks <= 100000000)) &&
+        (!('repoClicks' in data) || (data.repoClicks is int && data.repoClicks >= 0 && data.repoClicks <= 100000000)) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidViewEvent(data) {
+      return data.keys().hasAll(['eventType', 'projectId', 'projectTitle', 'deviceType', 'createdAt']) &&
+        data.keys().hasOnly(['eventType', 'projectId', 'projectTitle', 'deviceType', 'createdAt']) &&
+        data.eventType is string && data.eventType in ['portfolio_visit', 'project_open', 'demo_click', 'repo_click'] &&
+        data.projectId is string && data.projectId.size() <= 128 &&
+        data.projectTitle is string && data.projectTitle.size() >= 1 && data.projectTitle.size() <= 120 &&
+        data.deviceType is string && data.deviceType in ['desktop', 'mobile'] &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidInquiry(data) {
+      return data.keys().hasAll(['senderName', 'senderEmail', 'subject', 'message', 'status', 'createdAt']) &&
+        data.keys().hasOnly(['senderName', 'senderEmail', 'subject', 'message', 'status', 'createdAt']) &&
+        data.senderName is string && data.senderName.size() >= 2 && data.senderName.size() <= 100 &&
+        data.senderEmail is string && data.senderEmail.size() >= 5 && data.senderEmail.size() <= 160 &&
+        data.subject is string && data.subject.size() >= 2 && data.subject.size() <= 140 &&
+        data.message is string && data.message.size() >= 10 && data.message.size() <= 2000 &&
+        data.status is string && data.status in ['unread', 'read'] &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidAdminRecord(data) {
+      return data.keys().hasAll(['role', 'createdAt']) &&
+        data.keys().hasOnly(['role', 'createdAt']) &&
+        data.role == 'owner' &&
+        data.createdAt is timestamp;
+    }
+
+    // ---------------------------------------------------------
+    // Collection: /projects/{projectId}
+    // ---------------------------------------------------------
+    match /projects/{projectId} {
+      allow get: if isValidId(projectId) && (
+        existing().published == true || isAdmin()
+      );
+
+      allow list: if resource.data.published == true || isBootstrappedAdmin();
+
+      allow create: if isValidId(projectId) &&
+        isValidProject(incoming()) &&
+        isAdmin() &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().views == 0 &&
+        (!('demoClicks' in incoming()) || incoming().demoClicks == 0) &&
+        (!('repoClicks' in incoming()) || incoming().repoClicks == 0) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isValidId(projectId) &&
+        isValidProject(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          // Action 1: Owner full edit of mutable project fields
+          (isAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'title', 'summary', 'description', 'problem', 'solution', 'impact',
+              'category', 'year', 'role', 'liveUrl', 'repoUrl', 'imageUrl',
+              'galleryImages', 'techStack', 'highlights', 'featured', 'published',
+              'views', 'demoClicks', 'repoClicks', 'updatedAt'
+            ])
+          ) ||
+          // Action 2: Monotonic +1 view increment on a published project
+          (existing().published == true &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['views', 'updatedAt']) &&
+            incoming().views == existing().views + 1
+          ) ||
+          // Action 3: Monotonic +1 live demo click increment on a published project
+          (existing().published == true &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['demoClicks', 'updatedAt']) &&
+            (
+              (!('demoClicks' in existing()) && incoming().demoClicks == 1) ||
+              ('demoClicks' in existing() && incoming().demoClicks == existing().demoClicks + 1)
+            )
+          ) ||
+          // Action 4: Monotonic +1 source repository click increment on a published project
+          (existing().published == true &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['repoClicks', 'updatedAt']) &&
+            (
+              (!('repoClicks' in existing()) && incoming().repoClicks == 1) ||
+              ('repoClicks' in existing() && incoming().repoClicks == existing().repoClicks + 1)
+            )
+          )
+        );
+
+      allow delete: if isValidId(projectId) && isAdmin();
+    }
+
+    // ---------------------------------------------------------
+    // Collection: /milestones/{milestoneId}
+    // ---------------------------------------------------------
+    match /milestones/{milestoneId} {
+      allow get: if isValidId(milestoneId) && (
+        existing().published == true || isAdmin()
+      );
+
+      allow list: if resource.data.published == true || isBootstrappedAdmin();
+
+      allow create: if isValidId(milestoneId) &&
+        isValidMilestone(incoming()) &&
+        isAdmin() &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isValidId(milestoneId) &&
+        isValidMilestone(incoming()) &&
+        isAdmin() &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'organization', 'period', 'kind', 'description',
+          'credentialUrl', 'sortOrder', 'published', 'updatedAt'
+        ]);
+
+      allow delete: if isValidId(milestoneId) && isAdmin();
+    }
+
+    // ---------------------------------------------------------
+    // Collection: /settings/{settingId}
+    // ---------------------------------------------------------
+    match /settings/{settingId} {
+      allow get: if isValidId(settingId) && settingId == 'profile';
+      allow list: if false;
+
+      allow create: if isValidId(settingId) &&
+        settingId == 'profile' &&
+        isValidPortfolioSettings(incoming()) &&
+        isAdmin() &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isValidId(settingId) &&
+        settingId == 'profile' &&
+        isValidPortfolioSettings(incoming()) &&
+        isAdmin() &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'resumeUrl', 'resumeLabel', 'availabilityText', 'githubUrl', 'linkedinUrl', 'customCategories', 'updatedAt'
+        ]);
+
+      allow delete: if false;
+    }
+
+    // ---------------------------------------------------------
+    // Collection: /analytics/{metricId}
+    // ---------------------------------------------------------
+    match /analytics/{metricId} {
+      allow get: if isValidId(metricId) && metricId == 'portfolio';
+      allow list: if false;
+
+      allow create: if isValidId(metricId) &&
+        metricId == 'portfolio' &&
+        isValidAnalyticsSummary(incoming()) &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (incoming().totalViews == 1 &&
+           incoming().projectOpens == 0 &&
+           (!('demoClicks' in incoming()) || incoming().demoClicks == 0) &&
+           (!('repoClicks' in incoming()) || incoming().repoClicks == 0) &&
+           incoming().desktopViews + incoming().mobileViews == 1)
+        );
+
+      allow update: if isValidId(metricId) &&
+        metricId == 'portfolio' &&
+        isValidAnalyticsSummary(incoming()) &&
+        incoming().updatedAt == request.time && (
+          // Action 1: Owner administrative calibration
+          (isAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'totalViews', 'desktopViews', 'mobileViews', 'projectOpens', 'demoClicks', 'repoClicks', 'updatedAt'
+            ])
+          ) ||
+          // Action 2: Record a single desktop portfolio visit
+          (incoming().diff(existing()).affectedKeys().hasOnly(['totalViews', 'desktopViews', 'updatedAt']) &&
+            incoming().totalViews == existing().totalViews + 1 &&
+            incoming().desktopViews == existing().desktopViews + 1
+          ) ||
+          // Action 3: Record a single mobile portfolio visit
+          (incoming().diff(existing()).affectedKeys().hasOnly(['totalViews', 'mobileViews', 'updatedAt']) &&
+            incoming().totalViews == existing().totalViews + 1 &&
+            incoming().mobileViews == existing().mobileViews + 1
+          ) ||
+          // Action 4: Record a single project case-study open
+          (incoming().diff(existing()).affectedKeys().hasOnly(['projectOpens', 'updatedAt']) &&
+            incoming().projectOpens == existing().projectOpens + 1
+          ) ||
+          // Action 5: Record a single live demo link click
+          (incoming().diff(existing()).affectedKeys().hasOnly(['demoClicks', 'updatedAt']) &&
+            (
+              (!('demoClicks' in existing()) && incoming().demoClicks == 1) ||
+              ('demoClicks' in existing() && incoming().demoClicks == existing().demoClicks + 1)
+            )
+          ) ||
+          // Action 6: Record a single repository link click
+          (incoming().diff(existing()).affectedKeys().hasOnly(['repoClicks', 'updatedAt']) &&
+            (
+              (!('repoClicks' in existing()) && incoming().repoClicks == 1) ||
+              ('repoClicks' in existing() && incoming().repoClicks == existing().repoClicks + 1)
+            )
+          )
+        );
+
+      allow delete: if false;
+    }
+
+    // ---------------------------------------------------------
+    // Collection: /viewEvents/{eventId}
+    // ---------------------------------------------------------
+    match /viewEvents/{eventId} {
+      allow get: if isValidId(eventId) && isAdmin();
+      allow list: if isBootstrappedAdmin();
+
+      allow create: if isValidId(eventId) &&
+        isValidViewEvent(incoming()) &&
+        incoming().createdAt == request.time;
+
+      allow update: if false;
+      allow delete: if isValidId(eventId) && isAdmin();
+    }
+
+    // ---------------------------------------------------------
+    // Collection: /inquiries/{inquiryId} (PII Isolated to Owner)
+    // ---------------------------------------------------------
+    match /inquiries/{inquiryId} {
+      allow get: if isValidId(inquiryId) && isAdmin();
+      allow list: if isBootstrappedAdmin();
+
+      allow create: if isValidId(inquiryId) &&
+        isValidInquiry(incoming()) &&
+        incoming().status == 'unread' &&
+        incoming().createdAt == request.time;
+
+      allow update: if isValidId(inquiryId) &&
+        isValidInquiry(incoming()) &&
+        isAdmin() &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+
+      allow delete: if isValidId(inquiryId) && isAdmin();
+    }
+
+    // ---------------------------------------------------------
+    // Collection: /admins/{uid}
+    // ---------------------------------------------------------
+    match /admins/{uid} {
+      allow get: if isVerifiedUser() && isValidId(uid) && (
+        request.auth.uid == uid || isBootstrappedAdmin()
+      );
+      allow list: if false;
+
+      allow create: if isValidId(uid) &&
+        isValidAdminRecord(incoming()) &&
+        isBootstrappedAdmin() &&
+        incoming().createdAt == request.time;
+
+      allow update: if false;
+      allow delete: if isValidId(uid) && isBootstrappedAdmin();
+    }
+  }
+}

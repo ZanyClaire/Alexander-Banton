@@ -1,0 +1,16 @@
+{
+  "name": "Alexander G. Banton — Software Developer & Design Portfolio",
+  "short_name": "Alexander Banton",
+  "description": "Personal software development and design portfolio for Alexander G. Banton, BSIT student, showcasing full-stack web apps, UI/UX systems, and credentials.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#050811",
+  "theme_color": "#050811",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

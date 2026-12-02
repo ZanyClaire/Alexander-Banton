@@ -1,0 +1,435 @@
+{
+  "entities": {
+    "Project": {
+      "title": "Project",
+      "description": "A design or software engineering project showcased on Alexander G. Banton's portfolio.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Project display title"
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 240,
+          "description": "Concise one-to-two sentence overview shown on cards"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 2500,
+          "description": "Detailed case study write-up shown in the project modal"
+        },
+        "problem": {
+          "type": "string",
+          "maxLength": 600,
+          "description": "Optional Problem statement for structured Problem -> Solution -> Impact case studies"
+        },
+        "solution": {
+          "type": "string",
+          "maxLength": 600,
+          "description": "Optional Solution architecture summary"
+        },
+        "impact": {
+          "type": "string",
+          "maxLength": 600,
+          "description": "Optional measurable Impact / outcome summary"
+        },
+        "category": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9 &/+-]*$",
+          "description": "Primary discipline category (built-in or owner-defined)"
+        },
+        "year": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 4,
+          "pattern": "^20[0-9]{2}$",
+          "description": "Four-digit completion year"
+        },
+        "role": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Alexander's role on the project"
+        },
+        "liveUrl": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Public live deployment or interactive prototype URL"
+        },
+        "repoUrl": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Source code repository URL (e.g., GitHub)"
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 140000,
+          "description": "Cover artwork URL, generated asset path, or compressed base64 image preview"
+        },
+        "galleryImages": {
+          "type": "array",
+          "description": "Up to 4 additional screenshot URLs or compressed previews for the case study slider"
+        },
+        "techStack": {
+          "type": "array",
+          "description": "Up to 8 technologies or tools used"
+        },
+        "highlights": {
+          "type": "array",
+          "description": "Up to 6 key deliverables or measurable outcomes"
+        },
+        "featured": {
+          "type": "boolean",
+          "description": "Whether the project receives wide hero placement in the bento grid"
+        },
+        "published": {
+          "type": "boolean",
+          "description": "Whether the project is visible to public portfolio visitors"
+        },
+        "views": {
+          "type": "number",
+          "description": "Aggregate number of case study opens"
+        },
+        "demoClicks": {
+          "type": "number",
+          "description": "Aggregate number of live demo link clicks"
+        },
+        "repoClicks": {
+          "type": "number",
+          "description": "Aggregate number of repository link clicks"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "UID of the portfolio owner who created the project"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of project creation"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest modification"
+        }
+      },
+      "required": [
+        "title",
+        "summary",
+        "description",
+        "category",
+        "year",
+        "role",
+        "liveUrl",
+        "repoUrl",
+        "imageUrl",
+        "techStack",
+        "highlights",
+        "featured",
+        "published",
+        "views",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Milestone": {
+      "title": "Milestone",
+      "description": "An education milestone, certification, or achievement showcased on Alexander G. Banton's portfolio timeline.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Milestone or certification title"
+        },
+        "organization": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Issuing school, institution, or platform"
+        },
+        "period": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40,
+          "description": "Date or duration label (e.g., 2024 - Present, Oct 2026)"
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["Education", "Certification", "Achievement"],
+          "description": "Category of milestone"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 500,
+          "description": "Concise summary of coursework, credential scope, or honor"
+        },
+        "credentialUrl": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Optional verification URL for a certificate or award"
+        },
+        "sortOrder": {
+          "type": "number",
+          "description": "Numeric ordering priority (higher appears earlier)"
+        },
+        "published": {
+          "type": "boolean",
+          "description": "Whether visible on the public portfolio"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "UID of the portfolio owner"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest update"
+        }
+      },
+      "required": [
+        "title",
+        "organization",
+        "period",
+        "kind",
+        "description",
+        "credentialUrl",
+        "sortOrder",
+        "published",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PortfolioSettings": {
+      "title": "PortfolioSettings",
+      "description": "Owner-configurable resume link, availability status, and social URLs stored at /settings/profile.",
+      "type": "object",
+      "properties": {
+        "resumeUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional external PDF/Google Drive URL for Alexander's resume"
+        },
+        "resumeLabel": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40,
+          "description": "Button label for the resume action"
+        },
+        "availabilityText": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Current availability status displayed in hero metrics"
+        },
+        "githubUrl": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "GitHub profile URL"
+        },
+        "linkedinUrl": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "LinkedIn profile URL"
+        },
+        "customCategories": {
+          "type": "array",
+          "description": "Optional list of up to 20 owner-defined custom project categories"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest settings update"
+        }
+      },
+      "required": [
+        "resumeUrl",
+        "resumeLabel",
+        "availabilityText",
+        "githubUrl",
+        "linkedinUrl",
+        "updatedAt"
+      ]
+    },
+    "AnalyticsSummary": {
+      "title": "AnalyticsSummary",
+      "description": "Aggregate public view and link-click metrics for the portfolio.",
+      "type": "object",
+      "properties": {
+        "totalViews": {
+          "type": "number",
+          "description": "Total recorded portfolio page visits"
+        },
+        "desktopViews": {
+          "type": "number",
+          "description": "Visits from desktop viewports"
+        },
+        "mobileViews": {
+          "type": "number",
+          "description": "Visits from mobile viewports"
+        },
+        "projectOpens": {
+          "type": "number",
+          "description": "Total case study modal opens"
+        },
+        "demoClicks": {
+          "type": "number",
+          "description": "Total clicks on Live Demo links"
+        },
+        "repoClicks": {
+          "type": "number",
+          "description": "Total clicks on GitHub / Source links"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last recorded metric update"
+        }
+      },
+      "required": ["totalViews", "desktopViews", "mobileViews", "projectOpens", "updatedAt"]
+    },
+    "ViewEvent": {
+      "title": "ViewEvent",
+      "description": "Individual portfolio view, case study open, or outbound link click event for owner analytics.",
+      "type": "object",
+      "properties": {
+        "eventType": {
+          "type": "string",
+          "enum": ["portfolio_visit", "project_open", "demo_click", "repo_click"],
+          "description": "Type of visitor interaction"
+        },
+        "projectId": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Optional project document ID when eventType relates to a project"
+        },
+        "projectTitle": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Display label for the viewed or clicked target"
+        },
+        "deviceType": {
+          "type": "string",
+          "enum": ["desktop", "mobile"],
+          "description": "Visitor device form factor"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the event was recorded"
+        }
+      },
+      "required": ["eventType", "projectId", "projectTitle", "deviceType", "createdAt"]
+    },
+    "Inquiry": {
+      "title": "Inquiry",
+      "description": "Contact inquiry submitted by a portfolio visitor (contains PII, strictly restricted to owner).",
+      "type": "object",
+      "properties": {
+        "senderName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Visitor full name"
+        },
+        "senderEmail": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 160,
+          "description": "Visitor contact email"
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140,
+          "description": "Inquiry subject line"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 2000,
+          "description": "Inquiry message body"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["unread", "read"],
+          "description": "Owner triage state"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of submission"
+        }
+      },
+      "required": ["senderName", "senderEmail", "subject", "message", "status", "createdAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted administrator lookup document.",
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": ["owner"],
+          "description": "Administrative role"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp"
+        }
+      },
+      "required": ["role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Portfolio design and development projects managed by Alexander G. Banton."
+    },
+    "/milestones/{milestoneId}": {
+      "schema": { "$ref": "#/entities/Milestone" },
+      "description": "Education, certification, and achievement milestones managed by Alexander G. Banton."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/PortfolioSettings" },
+      "description": "Portfolio configuration including resume URL and availability status under /settings/profile."
+    },
+    "/analytics/{metricId}": {
+      "schema": { "$ref": "#/entities/AnalyticsSummary" },
+      "description": "Aggregate public view and link-click metrics stored under /analytics/portfolio."
+    },
+    "/viewEvents/{eventId}": {
+      "schema": { "$ref": "#/entities/ViewEvent" },
+      "description": "Visitor interaction logs readable exclusively by the portfolio owner."
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/Inquiry" },
+      "description": "Visitor contact messages containing PII, readable exclusively by the portfolio owner."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Admin role verification records."
+    }
+  }
+}
