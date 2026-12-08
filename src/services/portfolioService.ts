@@ -32,7 +32,9 @@ import {
   SanitizedMilestonePayload,
   SanitizedProjectPayload,
   createSlugId,
+  resolveAssetUrl,
   sanitizeCustomCategories,
+  toStorageAssetUrl,
 } from '../utils/portfolio';
 import { SEED_MILESTONES, SEED_PROJECTS } from '../data/seedProjects';
 
@@ -68,9 +70,9 @@ function mapProjectDoc(id: string, data: Record<string, unknown>): Project {
       'https://github.com/alexanderbanton/',
       'https://github.com/ZanyClaire/'
     ),
-    imageUrl: String(data.imageUrl ?? ''),
+    imageUrl: resolveAssetUrl(String(data.imageUrl ?? '')),
     galleryImages: Array.isArray(data.galleryImages)
-      ? data.galleryImages.map(String)
+      ? data.galleryImages.map((img) => resolveAssetUrl(String(img)))
       : (seedMatch?.galleryImages ?? []),
     techStack: Array.isArray(data.techStack) ? data.techStack.map(String) : [],
     highlights: Array.isArray(data.highlights) ? data.highlights.map(String) : [],
@@ -318,6 +320,8 @@ export async function createCloudProject(payload: SanitizedProjectPayload): Prom
   try {
     await setDoc(doc(db, 'projects', id), {
       ...payload,
+      imageUrl: toStorageAssetUrl(payload.imageUrl),
+      galleryImages: payload.galleryImages.map(toStorageAssetUrl),
       views: 0,
       demoClicks: 0,
       repoClicks: 0,
@@ -336,9 +340,18 @@ export async function updateCloudProject(
   updates: Partial<SanitizedProjectPayload>
 ): Promise<void> {
   const path = `projects/${projectId}`;
+  const normalizedUpdates: Partial<SanitizedProjectPayload> = {
+    ...updates,
+    ...(typeof updates.imageUrl === 'string'
+      ? { imageUrl: toStorageAssetUrl(updates.imageUrl) }
+      : {}),
+    ...(Array.isArray(updates.galleryImages)
+      ? { galleryImages: updates.galleryImages.map(toStorageAssetUrl) }
+      : {}),
+  };
   try {
     await updateDoc(doc(db, 'projects', projectId), {
-      ...updates,
+      ...normalizedUpdates,
       updatedAt: serverTimestamp(),
     });
   } catch (error) {
@@ -441,8 +454,8 @@ export async function seedStarterProjectsToCloud(): Promise<void> {
           role: seed.role,
           liveUrl: seed.liveUrl,
           repoUrl: seed.repoUrl,
-          imageUrl: seed.imageUrl,
-          galleryImages: seed.galleryImages ?? [],
+          imageUrl: toStorageAssetUrl(seed.imageUrl),
+          galleryImages: (seed.galleryImages ?? []).map(toStorageAssetUrl),
           techStack: seed.techStack,
           highlights: seed.highlights,
           featured: seed.featured,
