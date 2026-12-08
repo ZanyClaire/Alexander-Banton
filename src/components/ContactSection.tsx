@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowUpRight, Check, CheckCircle2, Copy, FileDown, Mail } from 'lucide-react';
+import { ArrowUpRight, CheckCircle2, FileDown } from 'lucide-react';
 import { motion } from 'motion/react';
 import { PROFILE } from '../data/seedProjects';
 import { InquiryFormValues, PortfolioSettings } from '../types/portfolio';
@@ -28,17 +28,6 @@ export function ContactSection({
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [emailCopied, setEmailCopied] = useState(false);
-
-  const handleCopyEmail = async () => {
-    try {
-      await navigator.clipboard?.writeText(PROFILE.email);
-    } catch {
-      // Fallback if clipboard API restricted
-    }
-    setEmailCopied(true);
-    window.setTimeout(() => setEmailCopied(false), 2200);
-  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -113,26 +102,8 @@ export function ContactSection({
             </p>
             <p className="mt-1 text-xs text-slate-400">{PROFILE.location}</p>
 
-            {/* Quick Action Buttons: Copy Email & Download CV */}
+            {/* Quick Action: Download CV */}
             <div className="mt-5 flex flex-wrap items-center gap-2.5">
-              <button
-                type="button"
-                onClick={handleCopyEmail}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-semibold text-white hover:bg-white/10 transition-colors min-h-[40px]"
-              >
-                {emailCopied ? (
-                  <>
-                    <Check className="h-3.5 w-3.5 text-blue-400" aria-hidden="true" />
-                    <span>Email Copied</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-3.5 w-3.5 text-slate-300" aria-hidden="true" />
-                    <span>Copy Email</span>
-                  </>
-                )}
-              </button>
-
               <button
                 type="button"
                 onClick={onOpenResume}
@@ -144,17 +115,6 @@ export function ContactSection({
             </div>
 
             <div className="mt-6 space-y-2 border-t border-white/10 pt-5 text-sm">
-              <a
-                href={`mailto:${PROFILE.email}`}
-                className="flex items-center justify-between py-2 text-slate-200 hover:text-blue-400 transition-colors"
-              >
-                <span className="inline-flex items-center gap-2 font-medium truncate">
-                  <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span className="truncate">{PROFILE.email}</span>
-                </span>
-                <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-              </a>
-
               {githubHref && (
                 <a
                   href={githubHref}

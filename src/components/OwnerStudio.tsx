@@ -19,7 +19,6 @@ import {
 } from 'lucide-react';
 import { User } from 'firebase/auth';
 import { motion } from 'motion/react';
-import { OWNER_EMAIL } from '../data/seedProjects';
 import {
   AnalyticsSummary,
   Inquiry,
@@ -160,7 +159,7 @@ export function OwnerStudio({
             {isOwner && (
               <div className="flex items-center gap-3">
                 <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
-                  Signed in as {user?.email}
+                  Owner Authenticated
                 </span>
                 <button
                   type="button"
@@ -187,8 +186,8 @@ export function OwnerStudio({
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
                 Publishing projects, editing credentials, updating your CV link, and reading
-                private inquiries are protected by Firebase Authentication and Firestore rules for{' '}
-                <span className="font-mono text-slate-800 dark:text-slate-200">{OWNER_EMAIL}</span>.
+                private inquiries are protected by Firebase Authentication and Firestore rules for
+                the authorized portfolio owner.
               </p>
 
               {user && !isOwner && (
@@ -196,8 +195,8 @@ export function OwnerStudio({
                   role="alert"
                   className="mt-4 rounded-lg border border-amber-200 dark:border-amber-900/60 bg-amber-50 dark:bg-amber-950/40 px-4 py-3 text-xs font-medium text-amber-800 dark:text-amber-200"
                 >
-                  Signed in as {user.email}, which does not match the portfolio owner account.
-                  Please sign out and sign in with {OWNER_EMAIL}.
+                  This signed-in Google account does not have owner permissions for this portfolio.
+                  Please sign out and sign in with the authorized owner account.
                 </div>
               )}
 
