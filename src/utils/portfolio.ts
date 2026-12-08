@@ -161,6 +161,16 @@ export function resolveAssetUrl(path: string): string {
   return `${base.replace(/\/$/, '')}${path}`;
 }
 
+export function toStorageAssetUrl(path: string): string {
+  const trimmed = path.trim();
+  const marker = '/src/assets/images/';
+  const idx = trimmed.indexOf(marker);
+  if (idx > 0 && !trimmed.startsWith('http://') && !trimmed.startsWith('https://') && !trimmed.startsWith('data:')) {
+    return trimmed.slice(idx);
+  }
+  return trimmed;
+}
+
 export function sanitizeUrl(raw: string): string {
   const trimmed = raw.trim();
   if (!trimmed) return '';

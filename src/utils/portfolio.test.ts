@@ -10,6 +10,7 @@ import {
   groupProjectsChronologically,
   sanitizeCustomCategories,
   sanitizeUrl,
+  toStorageAssetUrl,
   validateCategoryName,
   validateInquiryInput,
   validateMilestoneInput,
@@ -28,6 +29,25 @@ test('sanitizeUrl accepts https/http, internal asset paths, and valid base64 ima
   );
   assert.equal(sanitizeUrl('javascript:alert(1)'), '');
   assert.equal(sanitizeUrl('not a url'), '');
+});
+
+test('toStorageAssetUrl strips GitHub Pages base prefix while preserving external URLs and data URIs', () => {
+  assert.equal(
+    toStorageAssetUrl('/Alexander-Banton/src/assets/images/project_campus_sync.jpg'),
+    '/src/assets/images/project_campus_sync.jpg'
+  );
+  assert.equal(
+    toStorageAssetUrl('/src/assets/images/project_campus_sync.jpg'),
+    '/src/assets/images/project_campus_sync.jpg'
+  );
+  assert.equal(
+    toStorageAssetUrl('https://example.com/src/assets/images/pic.jpg'),
+    'https://example.com/src/assets/images/pic.jpg'
+  );
+  assert.equal(
+    toStorageAssetUrl('data:image/png;base64,abc123'),
+    'data:image/png;base64,abc123'
+  );
 });
 
 test('validateProjectInput rejects empty fields, bad URLs, oversized galleries, and invalid years', () => {
