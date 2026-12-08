@@ -181,12 +181,17 @@ export function subscribePortfolioSettings(
         !rawGithub || rawGithub === 'https://github.com/alexanderbanton'
           ? 'https://github.com/ZanyClaire'
           : rawGithub;
+      const rawLinkedin = String(d.linkedinUrl ?? '');
+      const normalizedLinkedin =
+        !rawLinkedin || rawLinkedin === 'https://linkedin.com/in/alexanderbanton'
+          ? 'https://www.linkedin.com/in/alexander-banton-346314322'
+          : rawLinkedin;
       onData({
         resumeUrl: String(d.resumeUrl ?? ''),
         resumeLabel: String(d.resumeLabel ?? 'Download CV'),
         availabilityText: String(d.availabilityText ?? 'Internships & Projects'),
         githubUrl: normalizedGithub,
-        linkedinUrl: String(d.linkedinUrl ?? ''),
+        linkedinUrl: normalizedLinkedin,
         customCategories: Array.isArray(d.customCategories)
           ? sanitizeCustomCategories(d.customCategories.map(String))
           : [],

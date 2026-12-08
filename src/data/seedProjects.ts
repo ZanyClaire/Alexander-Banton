@@ -22,7 +22,7 @@ export const PROFILE = {
   location: 'Philippines · Open to Internships & Collaborations',
   email: OWNER_EMAIL,
   githubUrl: 'https://github.com/ZanyClaire',
-  linkedinUrl: 'https://linkedin.com/in/alexanderbanton',
+  linkedinUrl: 'https://www.linkedin.com/in/alexander-banton-346314322',
   formalPortraitUrl: asset('/src/assets/images/alexander_formal_portrait_v2_1796092782281.jpg'),
   cinemaHeroUrl: asset('/src/assets/images/alexander_cinema_hero_angle_1796093423285.jpg'),
   cinemaFrontUrl: asset('/src/assets/images/alexander_cinema_front_depth_1796093422943.jpg'),
