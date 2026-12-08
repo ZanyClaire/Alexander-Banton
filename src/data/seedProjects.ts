@@ -9,6 +9,10 @@ import {
 
 export const OWNER_EMAIL = 'alexanderbanton850@gmail.com';
 
+const ASSET_BASE =
+  ((import.meta as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/').replace(/\/$/, '');
+const asset = (p: string) => `${ASSET_BASE}${p}`;
+
 export const PROFILE = {
   fullName: 'Alexander G. Banton',
   shortName: 'Alexander Banton',
@@ -19,10 +23,10 @@ export const PROFILE = {
   email: OWNER_EMAIL,
   githubUrl: 'https://github.com/ZanyClaire',
   linkedinUrl: 'https://linkedin.com/in/alexanderbanton',
-  formalPortraitUrl: '/src/assets/images/alexander_formal_portrait_v2_1796092782281.jpg',
-  cinemaHeroUrl: '/src/assets/images/alexander_cinema_hero_angle_1796093423285.jpg',
-  cinemaFrontUrl: '/src/assets/images/alexander_cinema_front_depth_1796093422943.jpg',
-  originalPortraitUrl: '/assets/aistudio/e81d5e70-ed2c-43fc-b9ef-09c3ecc5f187_20e4089e.jpg',
+  formalPortraitUrl: asset('/src/assets/images/alexander_formal_portrait_v2_1796092782281.jpg'),
+  cinemaHeroUrl: asset('/src/assets/images/alexander_cinema_hero_angle_1796093423285.jpg'),
+  cinemaFrontUrl: asset('/src/assets/images/alexander_cinema_front_depth_1796093422943.jpg'),
+  originalPortraitUrl: asset('/assets/aistudio/e81d5e70-ed2c-43fc-b9ef-09c3ecc5f187_20e4089e.jpg'),
   headline: 'Software Developer',
   heroStatement: 'Great software should feel effortless.',
   introLead:
@@ -93,22 +97,22 @@ export const COVER_PRESETS: CoverPreset[] = [
   {
     id: 'campus-sync',
     label: 'Web Dashboard Mockup',
-    url: '/src/assets/images/project_campus_sync_1796089216661.jpg',
+    url: asset('/src/assets/images/project_campus_sync_1796089216661.jpg'),
   },
   {
     id: 'finflow-ui',
     label: 'Mobile UI Showcase',
-    url: '/src/assets/images/project_finflow_ui_1796089217234.jpg',
+    url: asset('/src/assets/images/project_finflow_ui_1796089217234.jpg'),
   },
   {
     id: 'devtrack-cloud',
     label: 'Engineering Monitor',
-    url: '/src/assets/images/project_devtrack_cloud_1796089217565.jpg',
+    url: asset('/src/assets/images/project_devtrack_cloud_1796089217565.jpg'),
   },
   {
     id: 'civic-transit',
     label: 'Tablet App Presentation',
-    url: '/src/assets/images/project_civic_transit_1796089220682.jpg',
+    url: asset('/src/assets/images/project_civic_transit_1796089220682.jpg'),
   },
   {
     id: 'typographic',
@@ -156,10 +160,10 @@ export const SEED_PROJECTS: Project[] = [
     role: 'Lead Full-Stack Developer',
     liveUrl: '',
     repoUrl: 'https://github.com/ZanyClaire/campussync-hub',
-    imageUrl: '/src/assets/images/project_campus_sync_1796089216661.jpg',
+    imageUrl: asset('/src/assets/images/project_campus_sync_1796089216661.jpg'),
     galleryImages: [
-      '/src/assets/images/project_devtrack_cloud_1796089217565.jpg',
-      '/src/assets/images/project_civic_transit_1796089220682.jpg',
+      asset('/src/assets/images/project_devtrack_cloud_1796089217565.jpg'),
+      asset('/src/assets/images/project_civic_transit_1796089220682.jpg'),
     ],
     techStack: ['React', 'TypeScript', 'Tailwind CSS', 'Firebase', 'Node.js'],
     highlights: [
@@ -195,8 +199,8 @@ export const SEED_PROJECTS: Project[] = [
     role: 'Product Designer & UI Engineer',
     liveUrl: '',
     repoUrl: 'https://github.com/ZanyClaire/finflow-system',
-    imageUrl: '/src/assets/images/project_finflow_ui_1796089217234.jpg',
-    galleryImages: ['/src/assets/images/project_campus_sync_1796089216661.jpg'],
+    imageUrl: asset('/src/assets/images/project_finflow_ui_1796089217234.jpg'),
+    galleryImages: [asset('/src/assets/images/project_campus_sync_1796089216661.jpg')],
     techStack: ['Figma', 'React', 'Tailwind CSS', 'Design Tokens'],
     highlights: [
       'Created 42 modular interface components with verified WCAG AA contrast ratios',
@@ -231,8 +235,8 @@ export const SEED_PROJECTS: Project[] = [
     role: 'Frontend & Systems Developer',
     liveUrl: '',
     repoUrl: 'https://github.com/ZanyClaire/devtrack-console',
-    imageUrl: '/src/assets/images/project_devtrack_cloud_1796089217565.jpg',
-    galleryImages: ['/src/assets/images/project_finflow_ui_1796089217234.jpg'],
+    imageUrl: asset('/src/assets/images/project_devtrack_cloud_1796089217565.jpg'),
+    galleryImages: [asset('/src/assets/images/project_finflow_ui_1796089217234.jpg')],
     techStack: ['TypeScript', 'React', 'Express', 'REST API', 'SQL'],
     highlights: [
       'Engineered instant multi-filter triage tables handling 1,000+ ticket rows cleanly',
@@ -267,8 +271,8 @@ export const SEED_PROJECTS: Project[] = [
     role: 'UI Designer & Web Developer',
     liveUrl: '',
     repoUrl: 'https://github.com/ZanyClaire/civicroute',
-    imageUrl: '/src/assets/images/project_civic_transit_1796089220682.jpg',
-    galleryImages: ['/src/assets/images/project_finflow_ui_1796089217234.jpg'],
+    imageUrl: asset('/src/assets/images/project_civic_transit_1796089220682.jpg'),
+    galleryImages: [asset('/src/assets/images/project_finflow_ui_1796089217234.jpg')],
     techStack: ['React', 'TypeScript', 'PWA', 'Tailwind CSS'],
     highlights: [
       'Designed touch-first route cards with >= 44px tap targets for one-handed use',

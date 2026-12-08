@@ -146,11 +146,26 @@ export function isValidImageDataUri(raw: string): boolean {
   );
 }
 
+function isLocalAssetPath(value: string): boolean {
+  return (
+    value.startsWith('/src/assets/images/') ||
+    value.startsWith('/Alexander-Banton/src/assets/images/')
+  );
+}
+
+export function resolveAssetUrl(path: string): string {
+  const base = (import.meta as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/';
+  if (base === '/' || !path.startsWith('/src/assets/images/')) {
+    return path;
+  }
+  return `${base.replace(/\/$/, '')}${path}`;
+}
+
 export function sanitizeUrl(raw: string): string {
   const trimmed = raw.trim();
   if (!trimmed) return '';
-  if (trimmed.startsWith('/src/assets/images/')) {
-    return trimmed;
+  if (isLocalAssetPath(trimmed)) {
+    return resolveAssetUrl(trimmed);
   }
   if (isValidImageDataUri(trimmed)) {
     return trimmed;
@@ -170,7 +185,7 @@ export function isValidOptionalUrl(raw: string, maxLen: number): boolean {
   const trimmed = raw.trim();
   if (trimmed === '') return true;
   if (trimmed.length > maxLen) return false;
-  if (trimmed.startsWith('/src/assets/images/')) return true;
+  if (isLocalAssetPath(trimmed)) return true;
   try {
     const parsed = new URL(trimmed);
     return parsed.protocol === 'http:' || parsed.protocol === 'https:';
