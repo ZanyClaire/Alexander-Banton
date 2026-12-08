@@ -163,10 +163,26 @@ function PortfolioApp() {
     return () => unsubscribe();
   }, []);
 
-  // Subscribe to public projects, milestones, settings, and analytics
+  // Subscribe immediately to public settings and analytics (no need to wait for Firebase Auth)
   useEffect(() => {
-    if (!authReady) return;
+    const unsubSettings = subscribePortfolioSettings(
+      (cfg) => setCloudSettings(cfg),
+      (err) => console.warn('Cloud settings fallback active:', err.message)
+    );
 
+    const unsubAnalytics = subscribeAnalyticsSummary(
+      (summary) => setCloudAnalytics(summary),
+      (err) => console.warn('Cloud analytics fallback active:', err.message)
+    );
+
+    return () => {
+      unsubSettings();
+      unsubAnalytics();
+    };
+  }, []);
+
+  // Subscribe to projects and milestones immediately (re-subscribes to include drafts if owner signs in)
+  useEffect(() => {
     const unsubProjects = subscribeProjects(
       isOwner,
       (items) => {
@@ -185,23 +201,11 @@ function PortfolioApp() {
       (err) => console.warn('Cloud milestones fallback active:', err.message)
     );
 
-    const unsubSettings = subscribePortfolioSettings(
-      (cfg) => setCloudSettings(cfg),
-      (err) => console.warn('Cloud settings fallback active:', err.message)
-    );
-
-    const unsubAnalytics = subscribeAnalyticsSummary(
-      (summary) => setCloudAnalytics(summary),
-      (err) => console.warn('Cloud analytics fallback active:', err.message)
-    );
-
     return () => {
       unsubProjects();
       unsubMilestones();
-      unsubSettings();
-      unsubAnalytics();
     };
-  }, [authReady, isOwner]);
+  }, [isOwner]);
 
   // Subscribe to owner-only collections (viewEvents & inquiries) strictly when authenticated as owner
   useEffect(() => {
@@ -227,7 +231,7 @@ function PortfolioApp() {
     };
   }, [authReady, isOwner]);
 
-  // Record a single portfolio visit per browser session
+  // Record a single portfolio visit per browser session (deferred after initial paint)
   useEffect(() => {
     if (visitRecordedRef.current) return;
     visitRecordedRef.current = true;
@@ -251,9 +255,26 @@ function PortfolioApp() {
       updatedAtMs: Date.now(),
     }));
 
-    void recordCloudPortfolioVisit(deviceType).catch(() => {
-      // Non-blocking when offline
-    });
+    const scheduleRecord = () => {
+      void recordCloudPortfolioVisit(deviceType).catch(() => {
+        // Non-blocking when offline
+      });
+    };
+
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+
+    if (typeof win.requestIdleCallback === 'function') {
+      const idleId = win.requestIdleCallback(scheduleRecord, { timeout: 2000 });
+      return () => {
+        win.cancelIdleCallback?.(idleId);
+      };
+    }
+
+    const timer = window.setTimeout(scheduleRecord, 1200);
+    return () => window.clearTimeout(timer);
   }, []);
 
   const displayedProjects = useMemo(() => {
@@ -326,11 +347,27 @@ function PortfolioApp() {
     try {
       await signInWithPopup(auth, googleProvider);
     } catch (err) {
-      setAuthError(
-        err instanceof Error
-          ? err.message
-          : 'Google sign-in popup was closed or blocked. Please try again.'
-      );
+      const code =
+        typeof err === 'object' && err !== null && 'code' in err
+          ? String((err as { code?: unknown }).code)
+          : '';
+      if (code === 'auth/popup-blocked') {
+        setAuthError(
+          'Sign-in popup was blocked by your browser. Please allow popups for this site and try again.'
+        );
+      } else if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+        setAuthError('Sign-in was cancelled. Click the button again whenever you are ready.');
+      } else if (code === 'auth/unauthorized-domain') {
+        setAuthError(
+          'This domain is not yet authorized in Firebase Authentication settings.'
+        );
+      } else {
+        setAuthError(
+          err instanceof Error
+            ? err.message
+            : 'Google sign-in popup was closed or blocked. Please try again.'
+        );
+      }
     } finally {
       setAuthBusy(false);
     }
@@ -461,7 +498,7 @@ function PortfolioApp() {
       await submitCloudInquiry(payload);
     } catch {
       throw new Error(
-        'Could not deliver your message right now. Please try again or email alexanderbanton850@gmail.com directly.'
+        'Could not deliver your message right now. Please try again in a moment.'
       );
     }
   };

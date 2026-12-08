@@ -61,10 +61,10 @@ export function Footer({ onOpenStudio, activeView, settings }: FooterProps) {
             <ul className="mt-3 space-y-2 text-sm text-slate-300">
               <li>
                 <a
-                  href={`mailto:${PROFILE.email}`}
+                  href="#contact"
                   className="hover:text-blue-400 transition-colors"
                 >
-                  {PROFILE.email}
+                  Send an Inquiry
                 </a>
               </li>
               {githubHref && (
