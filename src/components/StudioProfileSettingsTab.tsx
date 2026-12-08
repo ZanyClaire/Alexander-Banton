@@ -181,7 +181,7 @@ export function StudioProfileSettingsTab({
                 type="url"
                 value={values.linkedinUrl}
                 onChange={(e) => setValues({ ...values, linkedinUrl: e.target.value })}
-                placeholder="https://linkedin.com/in/alexanderbanton"
+                placeholder="https://www.linkedin.com/in/alexander-banton-346314322"
                 className="mt-1.5 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-[#F8F9FA] dark:bg-[#0B0E14] px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100"
               />
               {errors.linkedinUrl && (
