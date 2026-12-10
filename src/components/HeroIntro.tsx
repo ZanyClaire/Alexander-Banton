@@ -31,7 +31,7 @@ export function HeroIntro({
 
       <div className="mx-auto flex w-full max-w-[1240px] flex-1 flex-col justify-between px-4 sm:px-6 lg:px-8">
         {/* Main Cinematic Split Flanking Alexander's Centered Formal Portrait */}
-        <div className="grid flex-1 grid-cols-1 lg:grid-cols-12 items-end lg:items-center gap-6 lg:gap-8 pt-[355px] sm:pt-[400px] lg:pt-8 pb-8">
+        <div className="grid flex-1 grid-cols-1 lg:grid-cols-12 items-end lg:items-center gap-6 lg:gap-8 pt-[265px] sm:pt-[335px] lg:pt-8 pb-8">
           {/* Left Typography Block */}
           <motion.div
             initial={{ opacity: 0, y: 24 }}

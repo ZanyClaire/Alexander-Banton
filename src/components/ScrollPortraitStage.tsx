@@ -72,7 +72,7 @@ export function ScrollPortraitStage({ paused = false }: ScrollPortraitStageProps
     <div
       aria-hidden="true"
       data-testid="scroll-portrait-stage"
-      className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#050811] print:hidden"
+      className="pointer-events-none fixed inset-x-0 top-0 h-[100lvh] min-h-screen z-0 overflow-hidden bg-[#050811] print:hidden"
     >
       {/* Multi-stop deep obsidian & midnight sapphire ambient base */}
       <div
@@ -122,9 +122,10 @@ export function ScrollPortraitStage({ paused = false }: ScrollPortraitStageProps
       </motion.div>
 
       {/* Camera-dolly parallax wrapper housing both living studio portraits */}
+      {/* On mobile (< lg), frame inside an upper-stage portrait window with soft bottom feather so hair & shoulders are never zoomed/cropped */}
       <motion.div
         style={{ x: smoothDollyX, y: smoothDollyY }}
-        className="absolute -inset-3 will-change-transform"
+        className="absolute inset-x-0 top-14 h-[54svh] max-h-[460px] sm:h-[60svh] sm:max-h-[540px] lg:-inset-3 lg:top-[-0.75rem] lg:h-auto lg:max-h-none will-change-transform [mask-image:linear-gradient(to_bottom,black_0%,black_62%,transparent_100%)] lg:[mask-image:none]"
       >
         {/* Stage 1: Living Three-quarter editorial formal portrait with slow cinema breath */}
         <motion.div
@@ -145,7 +146,7 @@ export function ScrollPortraitStage({ paused = false }: ScrollPortraitStageProps
                   }
             }
             transition={{ duration: 20, repeat: Infinity, ease: 'easeInOut' }}
-            className="h-full w-full object-cover object-[50%_10%] md:object-center will-change-transform"
+            className="h-full w-full object-cover object-[50%_14%] lg:object-center will-change-transform"
           />
         </motion.div>
 
@@ -167,7 +168,7 @@ export function ScrollPortraitStage({ paused = false }: ScrollPortraitStageProps
                   }
             }
             transition={{ duration: 22, repeat: Infinity, ease: 'easeInOut' }}
-            className="h-full w-full object-cover object-[50%_10%] md:object-center will-change-transform"
+            className="h-full w-full object-cover object-[50%_14%] lg:object-center will-change-transform"
           />
         </motion.div>
       </motion.div>
