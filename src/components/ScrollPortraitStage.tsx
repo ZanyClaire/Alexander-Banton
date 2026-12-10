@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { motion, useMotionValue, useScroll, useSpring, useTransform } from 'motion/react';
 import { PROFILE } from '../data/seedProjects';
 import { resolveAssetUrl } from '../utils/portfolio';
@@ -12,12 +12,33 @@ const FILM_GRAIN_SVG =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E";
 
 export function ScrollPortraitStage({ paused = false }: ScrollPortraitStageProps) {
+  const videoRef = useRef<HTMLVideoElement | null>(null);
   const { scrollYProgress } = useScroll();
   const smoothProgress = useSpring(scrollYProgress, {
     stiffness: 42,
     damping: 24,
     mass: 0.7,
   });
+
+  // Pause/resume background cinematic video cleanly for modals & reduced-motion users
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    // Explicitly enforce muted flags before play() to satisfy strict browser autoplay policies
+    video.defaultMuted = true;
+    video.muted = true;
+    const reduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (paused || reduced) {
+      video.pause();
+    } else {
+      void video.play().catch(() => {
+        // Ignore autoplay promise rejections in headless/strict environments
+      });
+    }
+  }, [paused]);
 
   // Silky cursor-reactive studio spotlight + subtle cinema camera dolly parallax
   const pointerX = useMotionValue(-360);
@@ -49,20 +70,23 @@ export function ScrollPortraitStage({ paused = false }: ScrollPortraitStageProps
     return () => window.removeEventListener('pointermove', handlePointerMove);
   }, [dollyX, dollyY, paused, pointerX, pointerY]);
 
-  // Wide, overlapping film dissolve between Alexander's two formal studio portraits
-  const heroOpacity = useTransform(smoothProgress, [0, 0.28, 0.58], [1, 0.94, 0]);
-  const heroScale = useTransform(smoothProgress, [0, 0.58], [1.02, 1.08]);
-  const heroY = useTransform(smoothProgress, [0, 0.58], ['0%', '-2%']);
+  // Keep formal portrait & architectural video strong in the Hero, then quickly recede
+  // into a deep obsidian canvas before #work so filter chips, cards, and headings stay razor-sharp.
+  const heroOpacity = useTransform(smoothProgress, [0, 0.12, 0.24], [1, 0.35, 0]);
+  const heroScale = useTransform(smoothProgress, [0, 0.3], [1.02, 1.07]);
+  const heroY = useTransform(smoothProgress, [0, 0.3], ['0%', '-2%']);
 
-  const frontOpacity = useTransform(smoothProgress, [0.2, 0.52, 0.85, 1], [0, 0.9, 0.82, 0.68]);
-  const frontScale = useTransform(smoothProgress, [0.2, 0.66, 1], [1.06, 1.02, 1.07]);
-  const frontY = useTransform(smoothProgress, [0.2, 1], ['1.8%', '-1.8%']);
+  const frontOpacity = useTransform(smoothProgress, [0.18, 0.4, 0.8, 1], [0, 0.18, 0.14, 0.1]);
+  const frontScale = useTransform(smoothProgress, [0.18, 0.66, 1], [1.05, 1.02, 1.06]);
+  const frontY = useTransform(smoothProgress, [0.18, 1], ['1.5%', '-1.5%']);
 
-  // Velvety scroll-responsive contrast veil (keeps text razor-sharp at every scroll depth)
+  const videoOpacity = useTransform(smoothProgress, [0, 0.14, 0.3, 1], [0.82, 0.42, 0.16, 0.12]);
+
+  // Velvety scroll-responsive contrast veil (keeps #work and lower sections clean & distraction-free)
   const scrimOpacity = useTransform(
     smoothProgress,
-    [0, 0.2, 0.45, 0.7, 0.88, 1],
-    [0.18, 0.58, 0.44, 0.4, 0.52, 0.7]
+    [0, 0.1, 0.22, 0.65, 1],
+    [0.1, 0.68, 0.84, 0.86, 0.9]
   );
 
   // Subtle ambient aurora parallax shift on scroll
@@ -175,6 +199,27 @@ export function ScrollPortraitStage({ paused = false }: ScrollPortraitStageProps
 
       {/* 60fps Volumetric Studio Light Shafts, Anamorphic Rim Shimmer & Depth Bokeh Canvas */}
       <CinematicAtmosphereCanvas paused={paused} />
+
+      {/* Seamless 1080p Architectural Depth Grid & Volumetric Fog Cinematic Video Layer */}
+      <motion.div
+        style={{ opacity: videoOpacity }}
+        className="pointer-events-none absolute inset-0 overflow-hidden mix-blend-screen"
+      >
+        <video
+          ref={videoRef}
+          data-testid="hero-cinematic-video"
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="auto"
+          poster={PROFILE.cinemaVideoPosterUrl}
+          className="h-full w-full object-cover object-center"
+        >
+          <source src={PROFILE.cinemaVideoWebmUrl} type="video/webm" />
+          <source src={PROFILE.cinemaVideoMp4Url} type="video/mp4" />
+        </video>
+      </motion.div>
 
       {/* Interactive silky desktop spotlight halo following cursor */}
       <motion.div

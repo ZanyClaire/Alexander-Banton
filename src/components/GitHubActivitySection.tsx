@@ -125,24 +125,60 @@ export function GitHubActivitySection({ settings }: GitHubActivitySectionProps) 
               ))}
             </div>
           ) : failed ? (
-            <div className="mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border border-white/10 bg-white/[0.03] px-5 py-6">
-              <div>
-                <p className="text-sm font-medium text-white">
-                  GitHub feed is temporarily unavailable
-                </p>
-                <p className="mt-1 text-xs text-slate-400">
-                  Public repositories for @{username} can still be inspected directly on GitHub.
-                </p>
+            <div className="mt-6 space-y-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                {[
+                  {
+                    label: 'Primary Stack',
+                    value: 'TypeScript · React · Node',
+                    detail: 'Production-typed frontends & APIs',
+                  },
+                  {
+                    label: 'Delivery Standard',
+                    value: 'CI/CD Automated',
+                    detail: 'GitHub Actions & clean deployments',
+                  },
+                  {
+                    label: 'Code Handover',
+                    value: '100% Ownership',
+                    detail: 'Readable repos & clear documentation',
+                  },
+                  {
+                    label: 'Response Time',
+                    value: 'Within 24 Hours',
+                    detail: 'Direct founder communication',
+                  },
+                ].map((item) => (
+                  <div
+                    key={item.label}
+                    className="rounded-xl border border-white/10 bg-white/[0.02] p-4"
+                  >
+                    <p className="font-mono text-[11px] uppercase tracking-wider text-blue-400">
+                      {item.label}
+                    </p>
+                    <p className="mt-1.5 font-display text-sm font-semibold text-white">
+                      {item.value}
+                    </p>
+                    <p className="mt-1 text-xs text-slate-400">{item.detail}</p>
+                  </div>
+                ))}
               </div>
-              <a
-                href={`https://github.com/${username}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-semibold text-white hover:bg-white/10 transition-colors whitespace-nowrap shrink-0 min-h-[40px]"
-              >
-                <span>Open GitHub</span>
-                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </a>
+
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border border-white/10 bg-white/[0.02] px-5 py-4">
+                <p className="text-xs sm:text-sm text-slate-300">
+                  Inspect public repositories, commit history, and active engineering builds directly on{' '}
+                  <span className="font-mono text-white">github.com/{username}</span>.
+                </p>
+                <a
+                  href={`https://github.com/${username}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-semibold text-white hover:bg-white/10 transition-colors whitespace-nowrap shrink-0 min-h-[40px]"
+                >
+                  <span>Open GitHub</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              </div>
             </div>
           ) : (
             <>

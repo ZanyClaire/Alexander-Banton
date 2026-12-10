@@ -1,4 +1,4 @@
-import { ArrowDownRight, FileDown } from 'lucide-react';
+import { ArrowDownRight, FileDown, MessageSquare } from 'lucide-react';
 import { motion } from 'motion/react';
 import { HERO_DISCIPLINES, PROFILE } from '../data/seedProjects';
 import { PortfolioSettings } from '../types/portfolio';
@@ -83,21 +83,29 @@ export function HeroIntro({
               {PROFILE.introLead}
             </p>
 
-            <div className="mt-6 flex flex-wrap items-center lg:justify-end gap-3.5">
+            <div className="mt-6 flex flex-wrap items-center lg:justify-end gap-3">
               <a
-                href="#work"
+                href="#contact"
                 className="inline-flex items-center gap-2 rounded-full bg-[#2563EB] px-6 py-3 text-sm font-semibold text-white hover:bg-[#1D4ED8] active:scale-[0.99] transition-all duration-150 whitespace-nowrap shrink-0 min-h-[44px]"
               >
+                <MessageSquare className="h-4 w-4" aria-hidden="true" />
+                <span>Start a Project</span>
+              </a>
+
+              <a
+                href="#work"
+                className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/8 px-5 py-3 text-sm font-semibold text-white hover:bg-white/15 active:scale-[0.99] transition-all duration-150 whitespace-nowrap shrink-0 min-h-[44px]"
+              >
                 <span>Explore Work</span>
-                <ArrowDownRight className="h-4 w-4" aria-hidden="true" />
+                <ArrowDownRight className="h-4 w-4 text-blue-400" aria-hidden="true" />
               </a>
 
               <button
                 type="button"
                 onClick={onOpenResume}
-                className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/8 px-5 py-3 text-sm font-semibold text-white hover:bg-white/15 active:scale-[0.99] transition-all duration-150 whitespace-nowrap shrink-0 min-h-[44px]"
+                className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-medium text-slate-300 hover:text-white transition-colors whitespace-nowrap shrink-0 min-h-[40px]"
               >
-                <FileDown className="h-4 w-4 text-blue-400" aria-hidden="true" />
+                <FileDown className="h-3.5 w-3.5 text-blue-400" aria-hidden="true" />
                 <span>{settings.resumeLabel || 'Download CV'}</span>
               </button>
             </div>
