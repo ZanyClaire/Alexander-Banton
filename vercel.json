@@ -30,7 +30,15 @@
   ],
   "rewrites": [
     {
-      "source": "/((?!assets/|src/assets/|favicon\\.svg|manifest\\.webmanifest|robots\\.txt|sitemap\\.xml|Alexander-G-Banton-CV\\.pdf|google[a-zA-Z0-9]+\\.html).*)",
+      "source": "/__/auth/:path*",
+      "destination": "https://alexander-banton-pf.firebaseapp.com/__/auth/:path*"
+    },
+    {
+      "source": "/__/firebase/init.json",
+      "destination": "https://alexander-banton-pf.firebaseapp.com/__/firebase/init.json"
+    },
+    {
+      "source": "/((?!__/auth/|__/firebase/|assets/|src/assets/|favicon\\.svg|manifest\\.webmanifest|robots\\.txt|sitemap\\.xml|privacy\\.html|terms\\.html|agb-software-logo-512\\.png|Alexander-G-Banton-CV\\.pdf|google[a-zA-Z0-9]+\\.html).*)",
       "destination": "/index.html"
     }
   ]

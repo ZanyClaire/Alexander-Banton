@@ -114,10 +114,21 @@ export function Footer({
         </div>
 
         <div className="mt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-400">
-          <p>
-            © {new Date().getFullYear()} {PROFILE.brandName} · {PROFILE.fullName}. All rights
-            reserved.
-          </p>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <p>
+              © {new Date().getFullYear()} {PROFILE.brandName} · {PROFILE.fullName}. All rights
+              reserved.
+            </p>
+            <span aria-hidden="true" className="hidden sm:inline text-slate-600">
+              ·
+            </span>
+            <a href="./privacy.html" className="hover:text-white transition-colors">
+              Privacy Policy
+            </a>
+            <a href="./terms.html" className="hover:text-white transition-colors">
+              Terms
+            </a>
+          </div>
           <button
             type="button"
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
