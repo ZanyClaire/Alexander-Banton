@@ -1,8 +1,8 @@
-const firebaseConfig = {
-  apiKey: "AIzaSyAhhAIuK_x-RQJoiont7BxdNa2FD4QroDA",
-  authDomain: "alexander-banton-pf.firebaseapp.com",
-  projectId: "alexander-banton-pf",
-  storageBucket: "alexander-banton-pf.firebasestorage.app",
-  messagingSenderId: "530022237829",
-  appId: "1:530022237829:web:d7810214f5888029f14bec"
-};
+{
+  "apiKey": "AIzaSyAhhAIuK_x-RQJoiont7BxdNa2FD4QroDA",
+  "authDomain": "alexander-banton-pf.firebaseapp.com",
+  "projectId": "alexander-banton-pf",
+  "storageBucket": "alexander-banton-pf.firebasestorage.app",
+  "messagingSenderId": "530022237829",
+  "appId": "1:530022237829:web:d7810214f5888029f14bec"
+}
