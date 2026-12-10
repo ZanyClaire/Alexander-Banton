@@ -3,6 +3,7 @@ import { ArrowUpRight, Printer, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { PROFILE, SKILL_GROUPS } from '../data/seedProjects';
 import { Milestone, PortfolioSettings, Project } from '../types/portfolio';
+import { resolveAssetUrl } from '../utils/portfolio';
 
 interface ResumeModalProps {
   open: boolean;
@@ -60,7 +61,9 @@ export function ResumeModal({
           >
             {/* Sticky Action Header (hidden when printing) */}
             <div className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-[#0A1020]/95 px-5 py-4 backdrop-blur-md print:hidden">
-              <p className="text-xs font-medium text-blue-400">Curriculum Vitae · Live Preview</p>
+              <p className="font-mono text-xs font-medium tracking-[0.1em] text-blue-400">
+                {PROFILE.brandName} · Curriculum Vitae
+              </p>
 
               <div className="flex items-center gap-2.5">
                 {settings.resumeUrl && (
@@ -105,8 +108,8 @@ export function ResumeModal({
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 border-b border-white/15 pb-6 print:border-slate-300">
                 <div className="flex items-center gap-4">
                   <img
-                    src={PROFILE.formalPortraitUrl}
-                    alt={PROFILE.fullName}
+                    src={resolveAssetUrl(PROFILE.formalPortraitUrl)}
+                    alt={PROFILE.legalFullName}
                     className="h-16 w-16 rounded-xl object-cover object-top border border-white/15 print:border-slate-300"
                   />
                   <div>
@@ -114,7 +117,7 @@ export function ResumeModal({
                       id="resume-modal-title"
                       className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-white print:text-slate-950"
                     >
-                      {PROFILE.fullName}
+                      {PROFILE.legalFullName}
                     </h2>
                     <p className="mt-0.5 text-sm font-medium text-blue-400 print:text-blue-700">
                       {PROFILE.roleTitle} · {PROFILE.degreeFull}

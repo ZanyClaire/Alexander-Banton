@@ -136,12 +136,14 @@ export function AboutAndSkills({
           >
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
               <div className="lg:col-span-5">
-                <p className="text-xs font-medium text-blue-400">About Alexander</p>
+                <p className="font-mono text-xs font-medium tracking-[0.14em] text-blue-400">
+                  {PROFILE.brandName} · ABOUT
+                </p>
                 <h2
                   className="mt-2 font-display text-2xl sm:text-4xl font-semibold tracking-tight text-white leading-tight"
                   style={{ textWrap: 'balance' }}
                 >
-                  BSIT student engineering clean digital products.
+                  Engineering clean digital products under AGB SOFTWARE.
                 </h2>
                 <p className="mt-4 text-sm sm:text-[15px] leading-relaxed text-slate-300">
                   {PROFILE.aboutBio}

@@ -13,6 +13,7 @@ const NAV_LINKS = [
   { label: 'Work', href: '#work' },
   { label: 'Process', href: '#process' },
   { label: 'About', href: '#about' },
+  { label: 'Services', href: '#services' },
   { label: 'Contact', href: '#contact' },
 ] as const;
 
@@ -45,9 +46,10 @@ export function Navbar({ activeView, onSelectView }: NavbarProps) {
   return (
     <header className="sticky top-0 z-40 h-16 border-b border-white/10 bg-[#050811]/72 backdrop-blur-xl print:hidden">
       <div className="mx-auto flex h-full max-w-[1240px] items-center justify-between gap-8 px-4 sm:px-6 lg:px-8">
-        {/* Zone 1: Single text element wordmark */}
+        {/* Zone 1: AGB SOFTWARE brand wordmark */}
         <a
           href="#top"
+          aria-label="AGB SOFTWARE — Alexander G. Banton"
           onClick={(e) => {
             if (activeView !== 'portfolio') {
               e.preventDefault();
@@ -55,9 +57,12 @@ export function Navbar({ activeView, onSelectView }: NavbarProps) {
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }
           }}
-          className="font-display text-lg font-bold tracking-tight text-white whitespace-nowrap shrink-0"
+          className="inline-flex items-baseline gap-1.5 font-display text-lg font-bold tracking-tight text-white whitespace-nowrap shrink-0"
         >
-          {PROFILE.shortName}
+          <span>{PROFILE.brandMark}</span>
+          <span className="font-mono text-xs font-semibold tracking-[0.18em] text-blue-400">
+            {PROFILE.brandSuffix}
+          </span>
         </a>
 
         {/* Zone 2: 4 concise single-line navigation links */}

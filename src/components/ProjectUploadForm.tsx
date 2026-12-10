@@ -12,6 +12,7 @@ import {
   BLUEPRINT_LIMITS,
   SanitizedProjectPayload,
   isValidImageSource,
+  resolveAssetUrl,
   validateCategoryName,
   validateProjectInput,
 } from '../utils/portfolio';
@@ -782,7 +783,7 @@ export function ProjectUploadForm({
                 {values.imageUrl && (
                   <div className="relative overflow-hidden rounded-lg border border-[#3B82F6] bg-[#050811]">
                     <img
-                      src={values.imageUrl}
+                      src={resolveAssetUrl(values.imageUrl)}
                       alt="Primary project cover"
                       className="h-20 w-full object-cover"
                     />
@@ -798,7 +799,7 @@ export function ProjectUploadForm({
                     className="group relative overflow-hidden rounded-lg border border-slate-700 bg-[#050811]"
                   >
                     <img
-                      src={src}
+                      src={resolveAssetUrl(src)}
                       alt={`Gallery screenshot ${idx + 1}`}
                       className="h-20 w-full object-cover"
                     />

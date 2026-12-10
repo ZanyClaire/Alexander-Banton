@@ -1,16 +1,19 @@
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { User, onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth';
-import { GitCommitVertical, LayoutGrid, Search } from 'lucide-react';
+import { Command, GitCommitVertical, LayoutGrid, Search } from 'lucide-react';
 import { AnimatePresence, MotionConfig, motion, type Variants } from 'motion/react';
 import { AboutAndSkills } from './components/AboutAndSkills';
+import { CommandPalette } from './components/CommandPalette';
 import { ContactSection } from './components/ContactSection';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Footer } from './components/Footer';
+import { GitHubActivitySection } from './components/GitHubActivitySection';
 import { HeroIntro } from './components/HeroIntro';
 import { Navbar } from './components/Navbar';
 import { ProjectCard } from './components/ProjectCard';
 import { ProjectTimeline } from './components/ProjectTimeline';
 import { ScrollPortraitStage } from './components/ScrollPortraitStage';
+import { ServicesSection } from './components/ServicesSection';
 import { TechTagCloud } from './components/TechTagCloud';
 import {
   DEFAULT_PORTFOLIO_SETTINGS,
@@ -98,6 +101,8 @@ const EMPTY_ANALYTICS: AnalyticsSummary = {
 function PortfolioApp() {
   const [activeView, setActiveView] = useState<AppView>('portfolio');
   const [resumeOpen, setResumeOpen] = useState(false);
+  const [commandOpen, setCommandOpen] = useState(false);
+  const [prefilledSubject, setPrefilledSubject] = useState<string>('');
 
   // Firebase Auth state
   const [user, setUser] = useState<User | null>(null);
@@ -152,6 +157,18 @@ function PortfolioApp() {
       document.head.appendChild(ogUrlMeta);
     }
     ogUrlMeta.content = canonicalUrl;
+  }, []);
+
+  // Global Cmd+K / Ctrl+K shortcut for Quick Command Palette
+  useEffect(() => {
+    const handleGlobalKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setCommandOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleGlobalKeyDown);
+    return () => window.removeEventListener('keydown', handleGlobalKeyDown);
   }, []);
 
   // Listen for Firebase Auth state
@@ -514,12 +531,28 @@ function PortfolioApp() {
     await deleteCloudInquiry(inquiry.id);
   };
 
+  const handleNavigateSection = (selector: string) => {
+    if (activeView !== 'portfolio') {
+      setActiveView('portfolio');
+      window.setTimeout(() => {
+        document.querySelector(selector)?.scrollIntoView({ behavior: 'smooth' });
+      }, 90);
+      return;
+    }
+    document.querySelector(selector)?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const handleSelectServiceInquiry = (subject: string) => {
+    setPrefilledSubject(subject);
+    handleNavigateSection('#contact');
+  };
+
   return (
     <MotionConfig reducedMotion="user">
       <div className="relative min-h-screen flex flex-col bg-[#050811] text-[#F8FAFC] print:bg-white print:text-slate-900">
         {/* Fixed Full-Viewport Scroll-Driven Formal Portrait & Luminous Depth Stage */}
         {activeView === 'portfolio' && (
-          <ScrollPortraitStage paused={Boolean(activeProject || resumeOpen)} />
+          <ScrollPortraitStage paused={Boolean(activeProject || resumeOpen || commandOpen)} />
         )}
 
         <Navbar activeView={activeView} onSelectView={setActiveView} />
@@ -610,6 +643,17 @@ function PortfolioApp() {
                               className="glass-panel w-full sm:w-52 rounded-xl pl-10 pr-3.5 py-2 text-xs text-white placeholder:text-slate-400 min-h-[44px]"
                             />
                           </div>
+
+                          <button
+                            type="button"
+                            onClick={() => setCommandOpen(true)}
+                            aria-label="Open quick command palette"
+                            className="glass-panel inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-medium text-slate-200 hover:bg-white/10 hover:text-white transition-colors whitespace-nowrap shrink-0 min-h-[44px]"
+                          >
+                            <Command className="h-3.5 w-3.5 text-blue-400" aria-hidden="true" />
+                            <span>Quick Jump</span>
+                            <span className="font-mono text-[11px] text-slate-400">⌘K</span>
+                          </button>
                         </div>
 
                         <div
@@ -722,8 +766,13 @@ function PortfolioApp() {
                   milestones={displayedMilestones}
                 />
 
+                <GitHubActivitySection settings={effectiveSettings} />
+
+                <ServicesSection onSelectServiceInquiry={handleSelectServiceInquiry} />
+
                 <ContactSection
                   settings={effectiveSettings}
+                  prefilledSubject={prefilledSubject}
                   onOpenResume={() => setResumeOpen(true)}
                   onSubmitInquiry={handleSubmitInquiry}
                 />
@@ -781,8 +830,24 @@ function PortfolioApp() {
             setActiveView((prev) => (prev === 'portfolio' ? 'studio' : 'portfolio'));
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
+          onOpenCommandPalette={() => setCommandOpen(true)}
           activeView={activeView}
           settings={effectiveSettings}
+        />
+
+        <CommandPalette
+          open={commandOpen}
+          onClose={() => setCommandOpen(false)}
+          projects={displayedProjects}
+          settings={effectiveSettings}
+          activeView={activeView}
+          onNavigateSection={handleNavigateSection}
+          onInspectProject={handleInspectProject}
+          onOpenResume={() => setResumeOpen(true)}
+          onToggleStudio={() => {
+            setActiveView((prev) => (prev === 'portfolio' ? 'studio' : 'portfolio'));
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
         />
 
         {activeProject && (

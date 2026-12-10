@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Project } from '../types/portfolio';
-import { formatNumber } from '../utils/portfolio';
+import { formatNumber, resolveAssetUrl } from '../utils/portfolio';
 import { SafeImage } from './SafeImage';
 
 interface ProjectLightboxProps {
@@ -171,7 +171,7 @@ export function ProjectLightbox({
                       }`}
                     >
                       <img
-                        src={src}
+                        src={resolveAssetUrl(src)}
                         alt=""
                         className="h-full w-full object-cover"
                         referrerPolicy="no-referrer"

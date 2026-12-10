@@ -10,20 +10,24 @@ import {
 import firebaseConfig from '../../firebase-applet-config.json';
 
 const app = initializeApp(firebaseConfig);
+const firestoreDatabaseId = (firebaseConfig as { firestoreDatabaseId?: string })
+  .firestoreDatabaseId;
 
 function createFirestoreInstance(): Firestore {
+  const cacheConfig = {
+    localCache: persistentLocalCache({
+      tabManager: persistentMultipleTabManager(),
+    }),
+  };
+
   try {
-    return initializeFirestore(
-      app,
-      {
-        localCache: persistentLocalCache({
-          tabManager: persistentMultipleTabManager(),
-        }),
-      },
-      firebaseConfig.firestoreDatabaseId
-    );
+    return firestoreDatabaseId
+      ? initializeFirestore(app, cacheConfig, firestoreDatabaseId)
+      : initializeFirestore(app, cacheConfig);
   } catch {
-    return getFirestore(app, firebaseConfig.firestoreDatabaseId);
+    return firestoreDatabaseId
+      ? getFirestore(app, firestoreDatabaseId)
+      : getFirestore(app);
   }
 }
 

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Layers } from 'lucide-react';
+import { resolveAssetUrl } from '../utils/portfolio';
 
 interface SafeImageProps {
   src: string;
@@ -20,8 +21,9 @@ export function SafeImage({
 }: SafeImageProps) {
   const [failed, setFailed] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  const resolvedSrc = resolveAssetUrl(src);
 
-  if (!src || failed) {
+  if (!resolvedSrc || failed) {
     return (
       <div
         role="img"
@@ -46,7 +48,7 @@ export function SafeImage({
   return (
     <div className={`relative overflow-hidden bg-slate-100 dark:bg-[#151C2C] ${className}`}>
       <img
-        src={src}
+        src={resolvedSrc}
         alt={alt}
         loading={loading}
         referrerPolicy="no-referrer"

@@ -14,11 +14,16 @@ const ASSET_BASE =
 const asset = (p: string) => `${ASSET_BASE}${p}`;
 
 export const PROFILE = {
+  brandName: 'AGB SOFTWARE',
+  brandMark: 'AGB',
+  brandSuffix: 'SOFTWARE',
+  brandTagline: 'Independent Software Engineering & Interface Design Studio',
   fullName: 'Alexander G. Banton',
+  legalFullName: 'Alexander Gabayeron Banton',
   shortName: 'Alexander Banton',
   program: 'BSIT Student',
   degreeFull: 'Bachelor of Science in Information Technology',
-  roleTitle: 'Software Developer & Interface Designer',
+  roleTitle: 'Founder & Software Developer',
   location: 'Philippines · Open to Internships & Collaborations',
   email: OWNER_EMAIL,
   githubUrl: 'https://github.com/ZanyClaire',
@@ -30,9 +35,9 @@ export const PROFILE = {
   headline: 'Software Developer',
   heroStatement: 'Great software should feel effortless.',
   introLead:
-    'BSIT student designing accessible interfaces and engineering dependable full-stack web applications for mobile and desktop.',
+    'BSIT student and founder of AGB SOFTWARE — designing accessible interfaces and engineering dependable full-stack web applications for mobile and desktop.',
   aboutBio:
-    'Across my BSIT coursework and independent software builds, I combine clear visual architecture with maintainable TypeScript engineering. Every interface is crafted for fast interaction, accessible contrast, and reliable cloud data flow.',
+    'AGB SOFTWARE is my personal engineering studio and software brand (Alexander G. Banton). Across my BSIT coursework and independent builds, I combine clear visual architecture with maintainable TypeScript engineering for fast interaction, accessible contrast, and reliable cloud data flow.',
 };
 
 export const DEFAULT_PORTFOLIO_SETTINGS: PortfolioSettings = {

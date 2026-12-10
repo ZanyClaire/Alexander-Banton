@@ -4,11 +4,17 @@ import { AppView, PortfolioSettings } from '../types/portfolio';
 
 interface FooterProps {
   onOpenStudio: () => void;
+  onOpenCommandPalette: () => void;
   activeView: AppView;
   settings: PortfolioSettings;
 }
 
-export function Footer({ onOpenStudio, activeView, settings }: FooterProps) {
+export function Footer({
+  onOpenStudio,
+  onOpenCommandPalette,
+  activeView,
+  settings,
+}: FooterProps) {
   const githubHref = settings.githubUrl || PROFILE.githubUrl;
   const linkedinHref = settings.linkedinUrl || PROFILE.linkedinUrl;
 
@@ -17,12 +23,15 @@ export function Footer({ onOpenStudio, activeView, settings }: FooterProps) {
       <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-10 border-b border-white/10">
           <div className="md:col-span-5">
-            <p className="font-display text-lg font-bold tracking-tight text-white">
-              {PROFILE.fullName}
+            <p className="inline-flex items-baseline gap-1.5 font-display text-lg font-bold tracking-tight text-white">
+              <span>{PROFILE.brandMark}</span>
+              <span className="font-mono text-xs font-semibold tracking-[0.18em] text-blue-400">
+                {PROFILE.brandSuffix}
+              </span>
             </p>
             <p className="mt-2 max-w-sm text-sm text-slate-400 leading-relaxed">
-              BSIT student crafting accessible design systems and full-stack software applications
-              for desktop and mobile.
+              Founded by {PROFILE.fullName} — BSIT student crafting accessible design systems and
+              full-stack software applications for desktop and mobile.
             </p>
           </div>
 
@@ -35,14 +44,23 @@ export function Footer({ onOpenStudio, activeView, settings }: FooterProps) {
                 </a>
               </li>
               <li>
-                <a href="#process" className="hover:text-white transition-colors">
-                  Workflow
-                </a>
-              </li>
-              <li>
                 <a href="#about" className="hover:text-white transition-colors">
                   About & Credentials
                 </a>
+              </li>
+              <li>
+                <a href="#services" className="hover:text-white transition-colors">
+                  AGB Services
+                </a>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={onOpenCommandPalette}
+                  className="hover:text-blue-400 transition-colors"
+                >
+                  Quick Jump (⌘K)
+                </button>
               </li>
               <li>
                 <button
@@ -97,7 +115,8 @@ export function Footer({ onOpenStudio, activeView, settings }: FooterProps) {
 
         <div className="mt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-400">
           <p>
-            © {new Date().getFullYear()} {PROFILE.fullName}. All rights reserved.
+            © {new Date().getFullYear()} {PROFILE.brandName} · {PROFILE.fullName}. All rights
+            reserved.
           </p>
           <button
             type="button"

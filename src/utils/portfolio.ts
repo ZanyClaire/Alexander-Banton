@@ -149,16 +149,10 @@ export function isValidImageDataUri(raw: string): boolean {
 function isLocalAssetPath(value: string): boolean {
   return (
     value.startsWith('/src/assets/images/') ||
-    value.startsWith('/Alexander-Banton/src/assets/images/')
+    value.startsWith('/assets/aistudio/') ||
+    value.startsWith('/Alexander-Banton/src/assets/images/') ||
+    value.startsWith('/Alexander-Banton/assets/aistudio/')
   );
-}
-
-export function resolveAssetUrl(path: string): string {
-  const base = (import.meta as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/';
-  if (base === '/' || !path.startsWith('/src/assets/images/')) {
-    return path;
-  }
-  return `${base.replace(/\/$/, '')}${path}`;
 }
 
 export function toStorageAssetUrl(path: string): string {
@@ -189,6 +183,31 @@ export function sanitizeUrl(raw: string): string {
   } catch {
     return '';
   }
+}
+
+export function resolveAssetUrl(src: string, baseUrl?: string): string {
+  const trimmed = src.trim();
+  if (!trimmed) return '';
+  if (
+    trimmed.startsWith('http://') ||
+    trimmed.startsWith('https://') ||
+    trimmed.startsWith('data:') ||
+    trimmed.startsWith('//')
+  ) {
+    return trimmed;
+  }
+  const rawBase =
+    baseUrl ??
+    ((import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/');
+  const normalizedBase = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
+  if (normalizedBase === '/') {
+    return trimmed;
+  }
+  const withoutLeadingSlash = trimmed.replace(/^\/+/, '');
+  if (withoutLeadingSlash.startsWith(normalizedBase.replace(/^\/+/, ''))) {
+    return trimmed;
+  }
+  return `${normalizedBase}${withoutLeadingSlash}`;
 }
 
 export function isValidOptionalUrl(raw: string, maxLen: number): boolean {

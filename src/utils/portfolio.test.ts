@@ -8,6 +8,7 @@ import {
   extractTechnologyTags,
   filterProjects,
   groupProjectsChronologically,
+  resolveAssetUrl,
   sanitizeCustomCategories,
   sanitizeUrl,
   toStorageAssetUrl,
@@ -442,6 +443,30 @@ test('collectProjectCategories and sanitizeCustomCategories merge defaults, cust
   assert.equal(filtered.length, 1);
   assert.equal(filtered[0].id, 'ai-pub');
 });
+
+test('resolveAssetUrl prefixes local assets for GitHub Pages subpath without altering external or data URLs', () => {
+  assert.equal(
+    resolveAssetUrl('/src/assets/images/portrait.jpg', '/'),
+    '/src/assets/images/portrait.jpg'
+  );
+  assert.equal(
+    resolveAssetUrl('/src/assets/images/portrait.jpg', '/Alexander-Banton/'),
+    '/Alexander-Banton/src/assets/images/portrait.jpg'
+  );
+  assert.equal(
+    resolveAssetUrl('/Alexander-Banton/src/assets/images/portrait.jpg', '/Alexander-Banton/'),
+    '/Alexander-Banton/src/assets/images/portrait.jpg'
+  );
+  assert.equal(
+    resolveAssetUrl('https://example.com/pic.png', '/Alexander-Banton/'),
+    'https://example.com/pic.png'
+  );
+  assert.equal(
+    resolveAssetUrl('data:image/jpeg;base64,/9j/4AAQ', '/Alexander-Banton/'),
+    'data:image/jpeg;base64,/9j/4AAQ'
+  );
+});
+
 
 
 

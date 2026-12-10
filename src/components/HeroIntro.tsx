@@ -26,7 +26,7 @@ export function HeroIntro({
     >
       {/* Hidden accessible image label for screen readers describing the formal backdrop portrait */}
       <span className="sr-only">
-        Formal editorial studio portrait of Alexander G. Banton in a tailored charcoal suit and navy tie
+        Formal editorial studio portrait of Alexander G. Banton, founder of AGB SOFTWARE, in a tailored charcoal suit and navy tie
       </span>
 
       <div className="mx-auto flex w-full max-w-[1240px] flex-1 flex-col justify-between px-4 sm:px-6 lg:px-8">
@@ -39,8 +39,11 @@ export function HeroIntro({
             transition={{ duration: 0.65, ease: EASE_OUT }}
             className="lg:col-span-5"
           >
-            <p className="text-sm sm:text-base font-medium text-blue-400">
-              Hey, I’m {PROFILE.fullName}
+            <p className="font-mono text-xs font-semibold tracking-[0.18em] text-blue-400">
+              {PROFILE.brandName}
+            </p>
+            <p className="mt-1.5 text-sm sm:text-base font-medium text-slate-200">
+              {PROFILE.fullName}
             </p>
             <h1
               className="mt-2.5 font-display font-bold tracking-tight text-white leading-[0.98]"
