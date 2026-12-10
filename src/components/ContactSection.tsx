@@ -85,10 +85,10 @@ export function ContactSection({
       <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
         {/* Dramatic Split Editorial Headline Flanking the Backdrop Portrait */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 12 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+          viewport={{ once: true, amount: 'some', margin: '0px 0px 120px 0px' }}
+          transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
           className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end pb-12"
         >
           <div className="lg:col-span-6">
@@ -150,7 +150,11 @@ export function ContactSection({
                 className="inline-flex items-center gap-1.5 rounded-xl border border-blue-500/35 bg-blue-500/12 px-3.5 py-2 text-xs font-semibold text-blue-300 hover:bg-blue-500/20 transition-colors min-h-[40px]"
               >
                 <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{settings.resumeLabel || 'Download CV'}</span>
+                <span>
+                  {settings.resumeUrl
+                    ? settings.resumeLabel || 'Download CV'
+                    : 'View / Print CV'}
+                </span>
               </button>
             </div>
 

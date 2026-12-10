@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Layers } from 'lucide-react';
 import { resolveAssetUrl } from '../utils/portfolio';
 
@@ -19,9 +19,20 @@ export function SafeImage({
   className = '',
   loading = 'lazy',
 }: SafeImageProps) {
+  const imgRef = useRef<HTMLImageElement | null>(null);
   const [failed, setFailed] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const resolvedSrc = resolveAssetUrl(src);
+
+  useEffect(() => {
+    setFailed(false);
+    const img = imgRef.current;
+    if (img && img.complete && img.naturalWidth > 0) {
+      setLoaded(true);
+    } else {
+      setLoaded(false);
+    }
+  }, [resolvedSrc]);
 
   if (!resolvedSrc || failed) {
     return (
@@ -46,15 +57,17 @@ export function SafeImage({
   }
 
   return (
-    <div className={`relative overflow-hidden bg-slate-100 dark:bg-[#151C2C] ${className}`}>
+    <div className={`relative overflow-hidden bg-[#151C2C] ${className}`}>
       <img
+        ref={imgRef}
         src={resolvedSrc}
         alt={alt}
         loading={loading}
+        decoding="async"
         referrerPolicy="no-referrer"
         onLoad={() => setLoaded(true)}
         onError={() => setFailed(true)}
-        className={`h-full w-full object-cover transition-opacity duration-300 ${
+        className={`h-full w-full object-cover transition-opacity duration-200 ${
           loaded ? 'opacity-100' : 'opacity-0'
         }`}
       />

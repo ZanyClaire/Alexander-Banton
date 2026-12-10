@@ -7,15 +7,13 @@ import { SafeImage } from './SafeImage';
 export const projectCardVariants: Variants = {
   hidden: {
     opacity: 0,
-    y: 22,
-    scale: 0.985,
+    y: 12,
   },
   visible: {
     opacity: 1,
     y: 0,
-    scale: 1,
     transition: {
-      duration: 0.45,
+      duration: 0.28,
       ease: [0.16, 1, 0.3, 1],
     },
   },
@@ -24,6 +22,8 @@ export const projectCardVariants: Variants = {
 interface ProjectCardProps {
   project: Project;
   featuredSpan?: boolean;
+  priority?: boolean;
+  instantReveal?: boolean;
   onInspect: (project: Project) => void;
   onTrackLinkClick: (project: Project, linkType: 'demo' | 'repo') => void;
 }
@@ -31,6 +31,8 @@ interface ProjectCardProps {
 export function ProjectCard({
   project,
   featuredSpan = false,
+  priority = false,
+  instantReveal = false,
   onInspect,
   onTrackLinkClick,
 }: ProjectCardProps) {
@@ -39,13 +41,17 @@ export function ProjectCard({
   return (
     <motion.article
       variants={projectCardVariants}
+      initial={instantReveal ? false : 'hidden'}
+      animate={instantReveal ? 'visible' : undefined}
+      whileInView={instantReveal ? undefined : 'visible'}
+      viewport={instantReveal ? undefined : { once: true, amount: 'some', margin: '0px 0px 140px 0px' }}
       whileHover={{
-        scale: 1.018,
+        scale: 1.015,
         y: -4,
         transition: { type: 'spring', stiffness: 360, damping: 24, mass: 0.7 },
       }}
       whileTap={{ scale: 0.996 }}
-      className={`glass-panel-strong group relative flex flex-col overflow-hidden rounded-2xl will-change-transform transition-[border-color,box-shadow] duration-300 hover:border-[#3B82F6]/45 hover:shadow-[0_24px_50px_-20px_rgba(37,99,235,0.42),0_0_26px_-6px_rgba(59,130,246,0.28),inset_0_1px_0_rgba(147,197,253,0.22)] ${
+      className={`glass-panel-strong group relative flex flex-col overflow-hidden rounded-2xl transition-[border-color,box-shadow] duration-300 hover:border-[#3B82F6]/45 hover:shadow-[0_24px_50px_-20px_rgba(37,99,235,0.42),0_0_26px_-6px_rgba(59,130,246,0.28),inset_0_1px_0_rgba(147,197,253,0.22)] ${
         featuredSpan ? 'md:col-span-2' : ''
       }`}
     >
@@ -70,6 +76,7 @@ export function ProjectCard({
           alt={`Preview mockup of ${project.title}`}
           fallbackTitle={project.title}
           fallbackSubtitle={`${project.category} · ${project.year}`}
+          loading={priority ? 'eager' : 'lazy'}
           className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.03]"
         />
       </button>

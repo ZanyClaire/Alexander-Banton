@@ -28,10 +28,10 @@ export function AboutAndSkills({
         <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
             <motion.div
-              initial={{ opacity: 0, y: 22 }}
+              initial={{ opacity: 0, y: 12 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.55, ease: EASE_OUT }}
+              viewport={{ once: true, amount: 'some', margin: '0px 0px 120px 0px' }}
+              transition={{ duration: 0.3, ease: EASE_OUT }}
               className="lg:col-span-7"
             >
               <p className="text-xs font-medium text-blue-400">Workflow Plan</p>
@@ -44,10 +44,10 @@ export function AboutAndSkills({
             </motion.div>
 
             <motion.div
-              initial={{ opacity: 0, y: 22 }}
+              initial={{ opacity: 0, y: 12 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.55, delay: 0.1, ease: EASE_OUT }}
+              viewport={{ once: true, amount: 'some', margin: '0px 0px 120px 0px' }}
+              transition={{ duration: 0.3, delay: 0.05, ease: EASE_OUT }}
               className="lg:col-span-5 lg:pt-8"
             >
               <p className="text-sm sm:text-base leading-relaxed text-slate-300">
@@ -63,10 +63,10 @@ export function AboutAndSkills({
             {WORKFLOW_STEPS.map((step, idx) => (
               <motion.div
                 key={step.index}
-                initial={{ opacity: 0, x: -18 }}
+                initial={{ opacity: 0, x: -10 }}
                 whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.45, delay: idx * 0.08, ease: EASE_OUT }}
+                viewport={{ once: true, amount: 'some', margin: '0px 0px 120px 0px' }}
+                transition={{ duration: 0.28, delay: Math.min(idx * 0.04, 0.12), ease: EASE_OUT }}
                 className={`glass-panel rounded-2xl p-5 sm:p-6 max-w-2xl ${step.offsetClass}`}
               >
                 <div className="flex flex-wrap items-baseline justify-between gap-3">
@@ -91,27 +91,29 @@ export function AboutAndSkills({
           {/* Giant Typographic Metrics Framing the Centered Portrait */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-12 lg:gap-24 items-start">
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 12 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.25 }}
-              transition={{ duration: 0.5, ease: EASE_OUT }}
+              viewport={{ once: true, amount: 'some', margin: '0px 0px 120px 0px' }}
+              transition={{ duration: 0.3, ease: EASE_OUT }}
             >
               <p
                 className="font-display font-bold tracking-tight text-white tabular-nums leading-none"
                 style={{ fontSize: 'clamp(3.25rem, 6.5vw, 5.5rem)' }}
               >
-                {formatNumber(totalViews)}+
+                {totalViews >= 50 ? `${formatNumber(totalViews)}+` : '100%'}
               </p>
               <p className="mt-3 max-w-xs text-sm sm:text-base text-slate-300">
-                Recorded portfolio views across desktop and mobile visitors inspecting live builds.
+                {totalViews >= 50
+                  ? 'Recorded portfolio views across desktop and mobile visitors inspecting live builds.'
+                  : 'Responsive, high-contrast execution verified across desktop, tablet, and mobile viewports.'}
               </p>
             </motion.div>
 
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 12 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.25 }}
-              transition={{ duration: 0.5, delay: 0.1, ease: EASE_OUT }}
+              viewport={{ once: true, amount: 'some', margin: '0px 0px 120px 0px' }}
+              transition={{ duration: 0.3, delay: 0.05, ease: EASE_OUT }}
               className="md:text-right flex flex-col md:items-end"
             >
               <p
@@ -121,17 +123,17 @@ export function AboutAndSkills({
                 {formatNumber(publishedCount)}
               </p>
               <p className="mt-3 max-w-xs text-sm sm:text-base text-slate-300">
-                Published design and full-stack software projects managed live from Owner Studio.
+                Published design and full-stack software projects shipped under AGB SOFTWARE.
               </p>
             </motion.div>
           </div>
 
           {/* About & Technical Stack Frosted Glass Monograph */}
           <motion.div
-            initial={{ opacity: 0, y: 22 }}
+            initial={{ opacity: 0, y: 12 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.15 }}
-            transition={{ duration: 0.55, ease: EASE_OUT }}
+            viewport={{ once: true, amount: 'some', margin: '0px 0px 120px 0px' }}
+            transition={{ duration: 0.3, ease: EASE_OUT }}
             className="glass-panel-strong mt-20 rounded-2xl p-6 sm:p-10 lg:p-12"
           >
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">

@@ -45,7 +45,7 @@ export const PROFILE = {
 
 export const DEFAULT_PORTFOLIO_SETTINGS: PortfolioSettings = {
   resumeUrl: '',
-  resumeLabel: 'Download CV',
+  resumeLabel: 'View / Print CV',
   availabilityText: 'Open for Freelance',
   githubUrl: PROFILE.githubUrl,
   linkedinUrl: PROFILE.linkedinUrl,
@@ -169,10 +169,7 @@ export const SEED_PROJECTS: Project[] = [
     liveUrl: '',
     repoUrl: 'https://github.com/ZanyClaire/campussync-hub',
     imageUrl: asset('/src/assets/images/project_campus_sync_1796089216661.jpg'),
-    galleryImages: [
-      asset('/src/assets/images/project_devtrack_cloud_1796089217565.jpg'),
-      asset('/src/assets/images/project_civic_transit_1796089220682.jpg'),
-    ],
+    galleryImages: [],
     techStack: ['React', 'TypeScript', 'Tailwind CSS', 'Firebase', 'Node.js'],
     highlights: [
       'Designed responsive weekly schedule grid with conflict detection and keyboard navigation',
@@ -205,10 +202,10 @@ export const SEED_PROJECTS: Project[] = [
     category: 'UI/UX Design',
     year: '2026',
     role: 'Product Designer & UI Engineer',
-    liveUrl: '',
-    repoUrl: 'https://github.com/ZanyClaire/finflow-system',
+    liveUrl: 'https://finflow-expense-tracker-green.vercel.app/',
+    repoUrl: 'https://github.com/ZanyClaire/finflow-expense-tracker',
     imageUrl: asset('/src/assets/images/project_finflow_ui_1796089217234.jpg'),
-    galleryImages: [asset('/src/assets/images/project_campus_sync_1796089216661.jpg')],
+    galleryImages: [],
     techStack: ['Figma', 'React', 'Tailwind CSS', 'Design Tokens'],
     highlights: [
       'Created 42 modular interface components with verified WCAG AA contrast ratios',
@@ -244,7 +241,7 @@ export const SEED_PROJECTS: Project[] = [
     liveUrl: '',
     repoUrl: 'https://github.com/ZanyClaire/devtrack-console',
     imageUrl: asset('/src/assets/images/project_devtrack_cloud_1796089217565.jpg'),
-    galleryImages: [asset('/src/assets/images/project_finflow_ui_1796089217234.jpg')],
+    galleryImages: [],
     techStack: ['TypeScript', 'React', 'Express', 'REST API', 'SQL'],
     highlights: [
       'Engineered instant multi-filter triage tables handling 1,000+ ticket rows cleanly',
@@ -278,9 +275,9 @@ export const SEED_PROJECTS: Project[] = [
     year: '2025',
     role: 'UI Designer & Web Developer',
     liveUrl: '',
-    repoUrl: 'https://github.com/ZanyClaire/civicroute',
+    repoUrl: 'https://github.com/ZanyClaire/civicroute-commuter',
     imageUrl: asset('/src/assets/images/project_civic_transit_1796089220682.jpg'),
-    galleryImages: [asset('/src/assets/images/project_finflow_ui_1796089217234.jpg')],
+    galleryImages: [],
     techStack: ['React', 'TypeScript', 'PWA', 'Tailwind CSS'],
     highlights: [
       'Designed touch-first route cards with >= 44px tap targets for one-handed use',
@@ -324,7 +321,7 @@ export const SEED_MILESTONES: Milestone[] = [
     kind: 'Certification',
     description:
       'Completed hands-on accessibility, CSS Grid/Flexbox architecture, semantic HTML, and component-driven JavaScript/TypeScript builds.',
-    credentialUrl: 'https://www.freecodecamp.org',
+    credentialUrl: '',
     sortOrder: 30,
     published: true,
     ownerId: 'seed-owner',

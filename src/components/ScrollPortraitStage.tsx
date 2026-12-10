@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, useMotionValue, useScroll, useSpring, useTransform } from 'motion/react';
 import { PROFILE } from '../data/seedProjects';
 import { resolveAssetUrl } from '../utils/portfolio';
@@ -11,17 +11,47 @@ interface ScrollPortraitStageProps {
 const FILM_GRAIN_SVG =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E";
 
+function detectLiteViewport(): boolean {
+  if (typeof window === 'undefined') return false;
+  return window.matchMedia('(max-width: 1023px), (pointer: coarse)').matches;
+}
+
 export function ScrollPortraitStage({ paused = false }: ScrollPortraitStageProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [isLiteDevice, setIsLiteDevice] = useState<boolean>(detectLiteViewport);
+  const [pastHero, setPastHero] = useState<boolean>(false);
+
   const { scrollYProgress } = useScroll();
   const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 42,
-    damping: 24,
-    mass: 0.7,
+    stiffness: 65,
+    damping: 26,
+    mass: 0.45,
   });
 
-  // Pause/resume background cinematic video cleanly for modals & reduced-motion users
+  // Track viewport/pointer changes so mobile uses lightweight GPU-friendly backdrop
   useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(max-width: 1023px), (pointer: coarse)');
+    const sync = () => setIsLiteDevice(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
+
+  // Automatically pause heavy hero video & canvas once scrolled past the hero section
+  useEffect(() => {
+    const unsubscribe = scrollYProgress.on('change', (val) => {
+      const nextPastHero = val > 0.32;
+      setPastHero((prev) => (prev === nextPastHero ? prev : nextPastHero));
+    });
+    return () => unsubscribe();
+  }, [scrollYProgress]);
+
+  const animationsPaused = paused || pastHero;
+
+  // Pause/resume background cinematic video cleanly for modals, offscreen scroll & reduced-motion users
+  useEffect(() => {
+    if (isLiteDevice) return;
     const video = videoRef.current;
     if (!video) return;
     // Explicitly enforce muted flags before play() to satisfy strict browser autoplay policies
@@ -31,14 +61,14 @@ export function ScrollPortraitStage({ paused = false }: ScrollPortraitStageProps
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    if (paused || reduced) {
+    if (animationsPaused || reduced) {
       video.pause();
     } else {
       void video.play().catch(() => {
         // Ignore autoplay promise rejections in headless/strict environments
       });
     }
-  }, [paused]);
+  }, [animationsPaused, isLiteDevice]);
 
   // Silky cursor-reactive studio spotlight + subtle cinema camera dolly parallax
   const pointerX = useMotionValue(-360);
@@ -52,7 +82,7 @@ export function ScrollPortraitStage({ paused = false }: ScrollPortraitStageProps
   const smoothDollyY = useSpring(dollyY, { stiffness: 36, damping: 24, mass: 0.8 });
 
   useEffect(() => {
-    if (paused || typeof window === 'undefined' || window.matchMedia('(pointer: coarse)').matches) {
+    if (animationsPaused || isLiteDevice || typeof window === 'undefined') {
       return;
     }
     const handlePointerMove = (e: PointerEvent) => {
@@ -68,7 +98,7 @@ export function ScrollPortraitStage({ paused = false }: ScrollPortraitStageProps
     };
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
     return () => window.removeEventListener('pointermove', handlePointerMove);
-  }, [dollyX, dollyY, paused, pointerX, pointerY]);
+  }, [animationsPaused, dollyX, dollyY, isLiteDevice, pointerX, pointerY]);
 
   // Keep formal portrait & architectural video strong in the Hero, then quickly recede
   // into a deep obsidian canvas before #work so filter chips, cards, and headings stay razor-sharp.
@@ -92,6 +122,43 @@ export function ScrollPortraitStage({ paused = false }: ScrollPortraitStageProps
   // Subtle ambient aurora parallax shift on scroll
   const auroraY = useTransform(smoothProgress, [0, 1], ['0%', '-8%']);
 
+  // Lightweight GPU-friendly backdrop on mobile / coarse-pointer devices for silky 60fps scrolling
+  if (isLiteDevice) {
+    return (
+      <div
+        aria-hidden="true"
+        data-testid="scroll-portrait-stage"
+        className="pointer-events-none fixed inset-x-0 top-0 h-[100lvh] min-h-screen z-0 overflow-hidden bg-[#050811] print:hidden"
+      >
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(88% 58% at 50% 24%, rgba(37, 99, 235, 0.26) 0%, rgba(23, 42, 89, 0.46) 34%, rgba(10, 17, 36, 0.86) 68%, #050811 100%)',
+          }}
+        />
+        <motion.div
+          style={{ opacity: heroOpacity }}
+          className="absolute inset-x-0 top-14 h-[54svh] max-h-[460px] sm:h-[60svh] sm:max-h-[540px] [mask-image:linear-gradient(to_bottom,black_0%,black_62%,transparent_100%)]"
+        >
+          <img
+            src={resolveAssetUrl(PROFILE.cinemaHeroUrl)}
+            alt=""
+            decoding="async"
+            fetchPriority="high"
+            referrerPolicy="no-referrer"
+            className="h-full w-full object-cover object-[50%_14%]"
+          />
+        </motion.div>
+        <div className="absolute inset-0 bg-[linear-gradient(to_top,#050811_0%,rgba(5,8,17,0.92)_38%,rgba(5,8,17,0.28)_58%,transparent_75%)]" />
+        <motion.div
+          style={{ opacity: scrimOpacity }}
+          className="absolute inset-0 bg-[#050811]"
+        />
+      </div>
+    );
+  }
+
   return (
     <div
       aria-hidden="true"
@@ -111,7 +178,7 @@ export function ScrollPortraitStage({ paused = false }: ScrollPortraitStageProps
       <motion.div style={{ y: auroraY }} className="absolute inset-0 overflow-hidden">
         <motion.div
           animate={
-            paused
+            animationsPaused
               ? undefined
               : {
                   x: ['-6%', '6%', '-2%', '-6%'],
@@ -128,7 +195,7 @@ export function ScrollPortraitStage({ paused = false }: ScrollPortraitStageProps
         />
         <motion.div
           animate={
-            paused
+            animationsPaused
               ? undefined
               : {
                   x: ['6%', '-6%', '3%', '6%'],
@@ -146,10 +213,9 @@ export function ScrollPortraitStage({ paused = false }: ScrollPortraitStageProps
       </motion.div>
 
       {/* Camera-dolly parallax wrapper housing both living studio portraits */}
-      {/* On mobile (< lg), frame inside an upper-stage portrait window with soft bottom feather so hair & shoulders are never zoomed/cropped */}
       <motion.div
         style={{ x: smoothDollyX, y: smoothDollyY }}
-        className="absolute inset-x-0 top-14 h-[54svh] max-h-[460px] sm:h-[60svh] sm:max-h-[540px] lg:-inset-3 lg:top-[-0.75rem] lg:h-auto lg:max-h-none will-change-transform [mask-image:linear-gradient(to_bottom,black_0%,black_62%,transparent_100%)] lg:[mask-image:none]"
+        className="absolute -inset-3 top-[-0.75rem] will-change-transform"
       >
         {/* Stage 1: Living Three-quarter editorial formal portrait with slow cinema breath */}
         <motion.div
@@ -159,9 +225,11 @@ export function ScrollPortraitStage({ paused = false }: ScrollPortraitStageProps
           <motion.img
             src={resolveAssetUrl(PROFILE.cinemaHeroUrl)}
             alt=""
+            decoding="async"
+            fetchPriority="high"
             referrerPolicy="no-referrer"
             animate={
-              paused
+              animationsPaused
                 ? undefined
                 : {
                     scale: [1, 1.038, 1.012, 1],
@@ -170,7 +238,7 @@ export function ScrollPortraitStage({ paused = false }: ScrollPortraitStageProps
                   }
             }
             transition={{ duration: 20, repeat: Infinity, ease: 'easeInOut' }}
-            className="h-full w-full object-cover object-[50%_14%] lg:object-center will-change-transform"
+            className="h-full w-full object-cover object-center will-change-transform"
           />
         </motion.div>
 
@@ -182,6 +250,8 @@ export function ScrollPortraitStage({ paused = false }: ScrollPortraitStageProps
           <motion.img
             src={resolveAssetUrl(PROFILE.cinemaFrontUrl)}
             alt=""
+            loading="lazy"
+            decoding="async"
             referrerPolicy="no-referrer"
             animate={
               paused
@@ -192,13 +262,13 @@ export function ScrollPortraitStage({ paused = false }: ScrollPortraitStageProps
                   }
             }
             transition={{ duration: 22, repeat: Infinity, ease: 'easeInOut' }}
-            className="h-full w-full object-cover object-[50%_14%] lg:object-center will-change-transform"
+            className="h-full w-full object-cover object-center will-change-transform"
           />
         </motion.div>
       </motion.div>
 
       {/* 60fps Volumetric Studio Light Shafts, Anamorphic Rim Shimmer & Depth Bokeh Canvas */}
-      <CinematicAtmosphereCanvas paused={paused} />
+      <CinematicAtmosphereCanvas paused={animationsPaused} />
 
       {/* Seamless 1080p Architectural Depth Grid & Volumetric Fog Cinematic Video Layer */}
       <motion.div
@@ -212,7 +282,7 @@ export function ScrollPortraitStage({ paused = false }: ScrollPortraitStageProps
           muted
           loop
           playsInline
-          preload="auto"
+          preload="metadata"
           poster={PROFILE.cinemaVideoPosterUrl}
           className="h-full w-full object-cover object-center"
         >
@@ -253,11 +323,10 @@ export function ScrollPortraitStage({ paused = false }: ScrollPortraitStageProps
       {/* Lateral & vertical cinematic vignette framing scrims for crisp WCAG AA/AAA legibility */}
       <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(5,8,17,0.88)_0%,rgba(5,8,17,0.34)_28%,rgba(5,8,17,0.04)_50%,rgba(5,8,17,0.34)_72%,rgba(5,8,17,0.86)_100%)]" />
       <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(5,8,17,0.62)_0%,rgba(5,8,17,0.04)_28%,rgba(5,8,17,0.12)_65%,rgba(5,8,17,0.92)_100%)]" />
-      <div className="absolute inset-0 bg-[linear-gradient(to_top,#050811_0%,rgba(5,8,17,0.92)_38%,rgba(5,8,17,0.28)_58%,transparent_75%)] lg:hidden" />
 
-      {/* Subtle 35mm film grain layer to eliminate banding and add cinema warmth */}
+      {/* Subtle 35mm film grain layer (desktop only) */}
       <div
-        className="absolute inset-0 opacity-[0.03] mix-blend-overlay"
+        className="hidden lg:block absolute inset-0 opacity-[0.03] mix-blend-overlay"
         style={{ backgroundImage: `url("${FILM_GRAIN_SVG}")` }}
       />
 

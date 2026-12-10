@@ -19,7 +19,7 @@ export function Footer({
   const linkedinHref = settings.linkedinUrl || PROFILE.linkedinUrl;
 
   return (
-    <footer className="relative z-10 border-t border-white/10 bg-[#050811]/92 backdrop-blur-xl py-12 print:hidden">
+    <footer className="relative z-10 border-t border-white/10 bg-[#050811]/96 md:bg-[#050811]/92 md:backdrop-blur-xl py-12 print:hidden">
       <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-10 border-b border-white/10">
           <div className="md:col-span-5">

@@ -1,7 +1,7 @@
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { User, onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth';
 import { Command, GitCommitVertical, LayoutGrid, Search } from 'lucide-react';
-import { AnimatePresence, MotionConfig, motion, type Variants } from 'motion/react';
+import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { AboutAndSkills } from './components/AboutAndSkills';
 import { CommandPalette } from './components/CommandPalette';
 import { ContactSection } from './components/ContactSection';
@@ -74,17 +74,6 @@ import {
   filterProjects,
   sanitizeCustomCategories,
 } from './utils/portfolio';
-
-const projectGridVariants: Variants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.085,
-      delayChildren: 0.04,
-    },
-  },
-};
 
 const SESSION_VISIT_KEY = 'alexander_portfolio_visit_recorded_v1';
 
@@ -659,7 +648,7 @@ function PortfolioApp() {
                         <div
                           role="group"
                           aria-label="Filter projects by category"
-                          className="glass-panel flex items-center gap-1 overflow-x-auto rounded-xl p-1"
+                          className="glass-panel flex flex-wrap items-center gap-1 rounded-xl p-1"
                         >
                           {(['All', ...publicCategories] as const).map((cat) => (
                             <button
@@ -730,32 +719,37 @@ function PortfolioApp() {
                         onTrackLinkClick={handleTrackLinkClick}
                       />
                     ) : (
-                      <motion.div
+                      <div
                         key={gridFilterKey}
                         data-testid="public-project-grid"
-                        variants={projectGridVariants}
-                        initial="hidden"
-                        animate={hasFiltered ? 'visible' : undefined}
-                        whileInView={hasFiltered ? undefined : 'visible'}
-                        viewport={hasFiltered ? undefined : { once: true, amount: 0.08 }}
                         className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8"
                       >
-                        {filteredPublicProjects.map((project, index) => (
-                          <ProjectCard
-                            key={project.id}
-                            project={project}
-                            featuredSpan={
-                              project.featured &&
-                              index === 0 &&
-                              categoryFilter === 'All' &&
-                              !selectedTech &&
-                              !searchQuery.trim()
-                            }
-                            onInspect={handleInspectProject}
-                            onTrackLinkClick={handleTrackLinkClick}
-                          />
-                        ))}
-                      </motion.div>
+                        {filteredPublicProjects.map((project, index) => {
+                          const isUnfilteredAll =
+                            categoryFilter === 'All' && !selectedTech && !searchQuery.trim();
+                          const firstIsFeatured =
+                            isUnfilteredAll && Boolean(filteredPublicProjects[0]?.featured);
+                          const trailingIsOrphan =
+                            firstIsFeatured &&
+                            filteredPublicProjects.length >= 4 &&
+                            (filteredPublicProjects.length - 1) % 2 === 1;
+                          const shouldSpanFull =
+                            (firstIsFeatured && index === 0) ||
+                            (trailingIsOrphan && index === filteredPublicProjects.length - 1);
+
+                          return (
+                            <ProjectCard
+                              key={project.id}
+                              project={project}
+                              featuredSpan={shouldSpanFull}
+                              priority={index === 0}
+                              instantReveal={hasFiltered}
+                              onInspect={handleInspectProject}
+                              onTrackLinkClick={handleTrackLinkClick}
+                            />
+                          );
+                        })}
+                      </div>
                     )}
                   </div>
                 </section>

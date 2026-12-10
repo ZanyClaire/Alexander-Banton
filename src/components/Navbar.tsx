@@ -44,7 +44,7 @@ export function Navbar({ activeView, onSelectView }: NavbarProps) {
   };
 
   return (
-    <header className="sticky top-0 z-40 h-16 border-b border-white/10 bg-[#050811]/72 backdrop-blur-xl print:hidden">
+    <header className="sticky top-0 z-40 h-16 border-b border-white/10 bg-[#050811]/95 md:bg-[#050811]/78 md:backdrop-blur-xl print:hidden">
       <div className="mx-auto flex h-full max-w-[1240px] items-center justify-between gap-8 px-4 sm:px-6 lg:px-8">
         {/* Zone 1: AGB SOFTWARE brand wordmark */}
         <a
@@ -81,16 +81,29 @@ export function Navbar({ activeView, onSelectView }: NavbarProps) {
 
         {/* Zone 3: Single primary CTA + mobile drawer button */}
         <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={handleToggleWorkspace}
-            className="hidden sm:inline-flex items-center gap-2 rounded-full bg-white pl-4 pr-1.5 py-1.5 text-xs font-semibold text-slate-950 hover:bg-slate-100 transition-colors whitespace-nowrap shrink-0 min-h-[40px]"
-          >
-            <span>{activeView === 'portfolio' ? 'Owner Studio' : 'Public Portfolio'}</span>
-            <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#2563EB] text-white">
-              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </span>
-          </button>
+          {activeView === 'portfolio' ? (
+            <a
+              href="#contact"
+              onClick={() => handleNavClick('#contact')}
+              className="hidden sm:inline-flex items-center gap-2 rounded-full bg-white pl-4 pr-1.5 py-1.5 text-xs font-semibold text-slate-950 hover:bg-slate-100 transition-colors whitespace-nowrap shrink-0 min-h-[40px]"
+            >
+              <span>Start a Project</span>
+              <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#2563EB] text-white">
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </span>
+            </a>
+          ) : (
+            <button
+              type="button"
+              onClick={handleToggleWorkspace}
+              className="hidden sm:inline-flex items-center gap-2 rounded-full bg-white pl-4 pr-1.5 py-1.5 text-xs font-semibold text-slate-950 hover:bg-slate-100 transition-colors whitespace-nowrap shrink-0 min-h-[40px]"
+            >
+              <span>Public Portfolio</span>
+              <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#2563EB] text-white">
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </span>
+            </button>
+          )}
 
           <button
             type="button"
@@ -125,7 +138,7 @@ export function Navbar({ activeView, onSelectView }: NavbarProps) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-            className="md:hidden border-b border-white/10 bg-[#080D1B]/95 backdrop-blur-xl px-4 py-4 shadow-2xl"
+            className="md:hidden border-b border-white/10 bg-[#080D1B]/98 px-4 py-4 shadow-2xl"
           >
             <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
               {NAV_LINKS.map((link) => (
@@ -139,13 +152,23 @@ export function Navbar({ activeView, onSelectView }: NavbarProps) {
                 </a>
               ))}
               <div className="mt-2 pt-3 border-t border-white/10">
-                <button
-                  type="button"
-                  onClick={handleToggleWorkspace}
-                  className="w-full rounded-lg bg-[#2563EB] px-4 py-3 text-sm font-semibold text-white hover:bg-[#1D4ED8] transition-colors min-h-[44px]"
-                >
-                  {activeView === 'portfolio' ? 'Open Owner Studio' : 'Back to Public Portfolio'}
-                </button>
+                {activeView === 'portfolio' ? (
+                  <a
+                    href="#contact"
+                    onClick={() => handleNavClick('#contact')}
+                    className="flex items-center justify-center w-full rounded-lg bg-[#2563EB] px-4 py-3 text-sm font-semibold text-white hover:bg-[#1D4ED8] transition-colors min-h-[44px]"
+                  >
+                    Start a Project
+                  </a>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={handleToggleWorkspace}
+                    className="w-full rounded-lg bg-[#2563EB] px-4 py-3 text-sm font-semibold text-white hover:bg-[#1D4ED8] transition-colors min-h-[44px]"
+                  >
+                    Back to Public Portfolio
+                  </button>
+                )}
               </div>
             </nav>
           </motion.div>

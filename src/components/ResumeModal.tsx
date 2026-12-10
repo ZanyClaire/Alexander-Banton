@@ -126,7 +126,7 @@ export function ResumeModal({
                 </div>
 
                 <div className="text-xs text-slate-300 space-y-1 sm:text-right print:text-slate-700">
-                  <p>Contact via portfolio inquiry form</p>
+                  <p>{PROFILE.email}</p>
                   <p>{settings.availabilityText || 'Internships & Projects'}</p>
                   <p className="font-mono text-[11px] text-slate-400 print:text-slate-600">
                     {settings.githubUrl.replace(/^https?:\/\//, '')}

@@ -83,10 +83,10 @@ export function GitHubActivitySection({ settings }: GitHubActivitySectionProps) 
     <section id="github" data-testid="github-proof-section" className="relative py-12 sm:py-16">
       <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 12 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.55, ease: EASE_OUT }}
+          viewport={{ once: true, amount: 'some', margin: '0px 0px 120px 0px' }}
+          transition={{ duration: 0.3, ease: EASE_OUT }}
           className="glass-panel-strong rounded-2xl p-6 sm:p-10"
         >
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-white/10">
@@ -184,21 +184,21 @@ export function GitHubActivitySection({ settings }: GitHubActivitySectionProps) 
             <>
               {/* Clean unboxed tabular summary row */}
               <div className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-3 text-xs text-slate-300">
-                <div>
-                  <span className="text-slate-400">Public Repositories </span>
+                <div className="inline-flex items-baseline gap-1.5">
+                  <span className="text-slate-400">Public Repositories</span>
                   <span className="font-mono font-semibold text-white tabular-nums">
                     {publicReposCount ?? summary.repos.length}
                   </span>
                 </div>
-                <div>
-                  <span className="text-slate-400">Total Stars </span>
+                <div className="inline-flex items-baseline gap-1.5">
+                  <span className="text-slate-400">Total Stars</span>
                   <span className="font-mono font-semibold text-white tabular-nums">
                     {summary.totalStars}
                   </span>
                 </div>
                 {summary.topLanguages.length > 0 && (
-                  <div>
-                    <span className="text-slate-400">Primary Stack </span>
+                  <div className="inline-flex items-baseline gap-1.5">
+                    <span className="text-slate-400">Primary Stack</span>
                     <span className="font-mono font-medium text-slate-200">
                       {summary.topLanguages.join(' · ')}
                     </span>

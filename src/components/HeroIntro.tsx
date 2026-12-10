@@ -52,6 +52,7 @@ export function HeroIntro({
                 textWrap: 'balance',
               }}
             >
+              <span className="sr-only">{PROFILE.fullName} — </span>
               {PROFILE.headline}
             </h1>
             <p className="mt-4 text-xs sm:text-sm font-medium text-slate-300">
@@ -106,7 +107,11 @@ export function HeroIntro({
                 className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-medium text-slate-300 hover:text-white transition-colors whitespace-nowrap shrink-0 min-h-[40px]"
               >
                 <FileDown className="h-3.5 w-3.5 text-blue-400" aria-hidden="true" />
-                <span>{settings.resumeLabel || 'Download CV'}</span>
+                <span>
+                  {settings.resumeUrl
+                    ? settings.resumeLabel || 'Download CV'
+                    : 'View / Print CV'}
+                </span>
               </button>
             </div>
           </motion.div>
@@ -137,12 +142,14 @@ export function HeroIntro({
           <div className="glass-panel rounded-2xl px-6 py-5 sm:px-8">
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 items-center">
               <div>
-                <p className="text-xs font-medium text-slate-400">Live Portfolio Views</p>
+                <p className="text-xs font-medium text-slate-400">
+                  {totalViews >= 50 ? 'Live Portfolio Views' : 'Response Time'}
+                </p>
                 <p
                   data-testid="hero-total-views"
                   className="mt-1 font-display text-2xl sm:text-3xl font-semibold tracking-tight text-white tabular-nums"
                 >
-                  {formatNumber(totalViews)}
+                  {totalViews >= 50 ? formatNumber(totalViews) : '< 24 hrs'}
                 </p>
               </div>
 

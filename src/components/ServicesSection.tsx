@@ -14,10 +14,10 @@ export function ServicesSection({ onSelectServiceInquiry }: ServicesSectionProps
     <section id="services" className="relative py-20 sm:py-28">
       <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 12 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.55, ease: EASE_OUT }}
+          viewport={{ once: true, amount: 'some', margin: '0px 0px 120px 0px' }}
+          transition={{ duration: 0.3, ease: EASE_OUT }}
           className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end"
         >
           <div className="lg:col-span-7">
@@ -45,10 +45,10 @@ export function ServicesSection({ onSelectServiceInquiry }: ServicesSectionProps
             {STUDIO_SERVICES.map((service, idx) => (
               <motion.article
                 key={service.index}
-                initial={{ opacity: 0, y: 18 }}
+                initial={{ opacity: 0, y: 12 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.45, delay: idx * 0.08, ease: EASE_OUT }}
+                viewport={{ once: true, amount: 'some', margin: '0px 0px 120px 0px' }}
+                transition={{ duration: 0.28, delay: Math.min(idx * 0.04, 0.1), ease: EASE_OUT }}
                 className="flex flex-col justify-between p-6 sm:p-8"
               >
                 <div>
