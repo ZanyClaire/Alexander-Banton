@@ -3,7 +3,7 @@ import { ArrowUpRight, Check, CheckCircle2, Copy, FileDown, Mail } from 'lucide-
 import { motion } from 'motion/react';
 import { PROFILE } from '../data/seedProjects';
 import { InquiryFormValues, PortfolioSettings } from '../types/portfolio';
-import { validateInquiryInput } from '../utils/portfolio';
+import { resolveAssetUrl, validateInquiryInput } from '../utils/portfolio';
 
 interface ContactSectionProps {
   settings: PortfolioSettings;
@@ -79,6 +79,8 @@ export function ContactSection({
 
   const githubHref = settings.githubUrl || PROFILE.githubUrl;
   const linkedinHref = settings.linkedinUrl || PROFILE.linkedinUrl;
+  const resumeHref = resolveAssetUrl(settings.resumeUrl || PROFILE.resumePdfUrl);
+  const isExternalResume = /^https?:\/\//i.test(resumeHref);
 
   return (
     <section id="contact" className="relative py-24 sm:py-32">
@@ -144,17 +146,23 @@ export function ContactSection({
                 )}
               </button>
 
-              <button
-                type="button"
-                onClick={onOpenResume}
+              <a
+                href={resumeHref}
+                download={isExternalResume ? undefined : 'Alexander-G-Banton-CV.pdf'}
+                target={isExternalResume ? '_blank' : undefined}
+                rel={isExternalResume ? 'noopener noreferrer' : undefined}
                 className="inline-flex items-center gap-1.5 rounded-xl border border-blue-500/35 bg-blue-500/12 px-3.5 py-2 text-xs font-semibold text-blue-300 hover:bg-blue-500/20 transition-colors min-h-[40px]"
               >
                 <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>
-                  {settings.resumeUrl
-                    ? settings.resumeLabel || 'Download CV'
-                    : 'View / Print CV'}
-                </span>
+                <span>{settings.resumeLabel || 'Download CV'}</span>
+              </a>
+
+              <button
+                type="button"
+                onClick={onOpenResume}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs font-medium text-slate-300 hover:bg-white/10 hover:text-white transition-colors min-h-[40px]"
+              >
+                <span>Preview CV</span>
               </button>
             </div>
 

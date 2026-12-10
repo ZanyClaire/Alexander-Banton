@@ -1,7 +1,7 @@
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Check, ShieldCheck } from 'lucide-react';
 import { motion } from 'motion/react';
 import { PROFILE } from '../data/seedProjects';
-import { STUDIO_SERVICES } from '../utils/studioExtras';
+import { STUDIO_GUARANTEES, STUDIO_SERVICES } from '../utils/studioExtras';
 
 interface ServicesSectionProps {
   onSelectServiceInquiry: (subject: string) => void;
@@ -22,7 +22,7 @@ export function ServicesSection({ onSelectServiceInquiry }: ServicesSectionProps
         >
           <div className="lg:col-span-7">
             <p className="font-mono text-xs font-medium tracking-[0.14em] text-blue-400">
-              {PROFILE.brandName} · CAPABILITIES
+              {PROFILE.brandName} · CAPABILITIES &amp; SCOPES
             </p>
             <h2
               className="mt-2 font-display text-3xl sm:text-5xl font-semibold tracking-tight text-white leading-[1.06]"
@@ -34,8 +34,8 @@ export function ServicesSection({ onSelectServiceInquiry }: ServicesSectionProps
 
           <div className="lg:col-span-5 lg:text-right flex flex-col lg:items-end">
             <p className="max-w-md text-sm sm:text-base leading-relaxed text-slate-300">
-              Whether you need a responsive web product, a clean interface system, or an end-to-end
-              student capstone build, every engagement follows clean engineering standards.
+              Every project is scoped transparently with a custom quote, concrete deliverables, and
+              milestone demos—built to production engineering standards.
             </p>
           </div>
         </motion.div>
@@ -52,22 +52,42 @@ export function ServicesSection({ onSelectServiceInquiry }: ServicesSectionProps
                 className="flex flex-col justify-between p-6 sm:p-8"
               >
                 <div>
-                  <div className="flex items-baseline justify-between gap-3">
-                    <span className="font-mono text-xs font-semibold text-blue-400 tabular-nums">
-                      {service.index}.
-                    </span>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="inline-flex items-center gap-2">
+                      <span className="font-mono text-xs font-semibold text-blue-400 tabular-nums">
+                        {service.index}.
+                      </span>
+                      <span className="rounded-full border border-blue-500/30 bg-blue-500/12 px-2.5 py-0.5 font-mono text-[11px] font-medium text-blue-300">
+                        {service.pricingLabel}
+                      </span>
+                    </div>
                     <span className="font-mono text-xs text-slate-400">
-                      Typical · {service.turnaround}
+                      {service.turnaround}
                     </span>
                   </div>
 
                   <h3 className="mt-4 font-display text-xl font-semibold tracking-tight text-white">
                     {service.title}
                   </h3>
+                  <p className="mt-1 font-mono text-[11px] text-slate-400">
+                    Best for: {service.bestFor}
+                  </p>
 
                   <p className="mt-3 text-sm leading-relaxed text-slate-300">
                     {service.description}
                   </p>
+
+                  <ul className="mt-5 space-y-2.5 border-t border-white/10 pt-4">
+                    {service.scopeChecklist.map((item) => (
+                      <li key={item} className="flex items-start gap-2.5 text-xs leading-relaxed text-slate-200">
+                        <Check
+                          className="mt-0.5 h-3.5 w-3.5 shrink-0 text-blue-400"
+                          aria-hidden="true"
+                        />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
 
                 <div className="mt-6 pt-5 border-t border-white/10">
@@ -78,9 +98,9 @@ export function ServicesSection({ onSelectServiceInquiry }: ServicesSectionProps
                   <button
                     type="button"
                     onClick={() => onSelectServiceInquiry(service.inquirySubject)}
-                    className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-blue-400 hover:text-blue-300 hover:underline underline-offset-4 transition-colors min-h-[36px]"
+                    className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-blue-500/35 bg-blue-500/12 px-4 py-2 text-xs font-semibold text-blue-300 hover:bg-blue-500/20 hover:text-white transition-colors min-h-[40px]"
                   >
-                    <span>Inquire about this</span>
+                    <span>Request Custom Quote</span>
                     <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
                 </div>
@@ -88,6 +108,29 @@ export function ServicesSection({ onSelectServiceInquiry }: ServicesSectionProps
             ))}
           </div>
         </div>
+
+        {/* Authentic Studio Delivery Guarantees */}
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 'some', margin: '0px 0px 120px 0px' }}
+          transition={{ duration: 0.3, ease: EASE_OUT }}
+          className="mt-6 glass-panel rounded-2xl p-6 sm:p-8"
+        >
+          <div className="flex items-center gap-2 text-xs font-mono font-semibold tracking-[0.12em] text-blue-400 uppercase">
+            <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+            <span>Why Work With {PROFILE.brandName}</span>
+          </div>
+
+          <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {STUDIO_GUARANTEES.map((g) => (
+              <div key={g.title} className="space-y-1.5">
+                <h3 className="font-display text-sm font-semibold text-white">{g.title}</h3>
+                <p className="text-xs leading-relaxed text-slate-400">{g.detail}</p>
+              </div>
+            ))}
+          </div>
+        </motion.div>
       </div>
     </section>
   );

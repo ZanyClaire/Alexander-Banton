@@ -49,39 +49,90 @@ export interface CommandItem {
 export interface StudioService {
   index: string;
   title: string;
+  pricingLabel: string;
   turnaround: string;
+  bestFor: string;
   description: string;
   deliverables: string;
+  scopeChecklist: string[];
   inquirySubject: string;
+}
+
+export interface StudioGuarantee {
+  title: string;
+  detail: string;
 }
 
 export const STUDIO_SERVICES: StudioService[] = [
   {
     index: '01',
     title: 'Web Application Engineering',
+    pricingLabel: 'Custom Quote',
     turnaround: '2–4 weeks',
+    bestFor: 'Startups, SMEs & custom dashboards',
     description:
       'Production-ready React and TypeScript web applications engineered with cloud databases, authentication, and responsive desktop/mobile parity.',
     deliverables: 'React · TypeScript · Firebase / REST APIs · Deployment',
-    inquirySubject: 'Web Application Engineering Inquiry — AGB SOFTWARE',
+    scopeChecklist: [
+      'Type-safe React + TypeScript architecture & responsive UI',
+      'Cloud database schema, auth & role-based security rules',
+      'Production deployment (Vercel / Firebase) with SEO setup',
+      '100% source code handover + clear technical docs',
+    ],
+    inquirySubject: 'Web Application Engineering Quote — AGB SOFTWARE',
   },
   {
     index: '02',
     title: 'Interface & UI/UX Design Systems',
+    pricingLabel: 'Custom Quote',
     turnaround: '1–2 weeks',
+    bestFor: 'Product redesigns & Figma-to-code systems',
     description:
       'High-contrast editorial interfaces, accessible component libraries, and interactive prototypes built for clarity and fast user flows.',
     deliverables: 'UI Architecture · Design Tokens · Responsive Prototyping',
-    inquirySubject: 'UI/UX & Design System Inquiry — AGB SOFTWARE',
+    scopeChecklist: [
+      'Token-driven Figma design system with light/dark parity',
+      'Reusable component library & interactive mobile/desktop flows',
+      'WCAG AA contrast verification & clean layout hierarchy',
+      'Developer-ready handoff or direct React/Tailwind build',
+    ],
+    inquirySubject: 'UI/UX & Design System Quote — AGB SOFTWARE',
   },
   {
     index: '03',
-    title: 'Capstone, Student Systems & MVPs',
+    title: 'Business Systems, POS & MVPs',
+    pricingLabel: 'Custom Quote',
     turnaround: '1–3 weeks',
+    bestFor: 'Local businesses, retail POS & capstone launches',
     description:
-      'End-to-end software architecture, clean database modeling, and live hosted demos tailored for academic capstones and early-stage product launches.',
+      'End-to-end software architecture, clean database modeling, and live hosted demos tailored for business operations, POS workflows, and product launches.',
     deliverables: 'System Design · Full-Stack Build · Live Hosting & Docs',
-    inquirySubject: 'MVP / System Collaboration Inquiry — AGB SOFTWARE',
+    scopeChecklist: [
+      'Tailored workflow for POS, inventory, ordering, or MVP launch',
+      'Offline-friendly PWA shell tested on real phones & tablets',
+      'Automated quality checks, live demo & guided onboarding',
+      'Post-launch walkthrough & full GitHub repository ownership',
+    ],
+    inquirySubject: 'Business System / POS / MVP Quote — AGB SOFTWARE',
+  },
+];
+
+export const STUDIO_GUARANTEES: StudioGuarantee[] = [
+  {
+    title: 'Direct Founder Communication',
+    detail: 'Work directly with Alexander from discovery to deployment — typical reply under 24 hours.',
+  },
+  {
+    title: '100% Code & Asset Ownership',
+    detail: 'Clean GitHub repository, maintainable TypeScript code, and setup guides handed over in full.',
+  },
+  {
+    title: 'Mobile-First Performance',
+    detail: 'Tested on real mobile and desktop viewports for fast scrolling, crisp contrast, and clean UX.',
+  },
+  {
+    title: 'Clear Scope & Milestones',
+    detail: 'Written deliverables, weekly progress demos, and transparent custom quotes with zero surprises.',
   },
 ];
 

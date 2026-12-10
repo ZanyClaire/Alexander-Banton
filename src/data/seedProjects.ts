@@ -29,6 +29,7 @@ export const PROFILE = {
   githubUrl: 'https://github.com/ZanyClaire',
   linkedinUrl: 'https://www.linkedin.com/in/alexander-banton-346314322',
   formalPortraitUrl: asset('/src/assets/images/alexander_formal_portrait_v2_1796092782281.jpg'),
+  resumePdfUrl: '/Alexander-G-Banton-CV.pdf',
   cinemaHeroUrl: asset('/src/assets/images/alexander_cinema_hero_angle_1796093423285.jpg'),
   cinemaFrontUrl: asset('/src/assets/images/alexander_cinema_front_depth_1796093422943.jpg'),
   cinemaVideoWebmUrl: asset('/assets/video/hero-cinema-bg.webm'),
@@ -44,8 +45,8 @@ export const PROFILE = {
 };
 
 export const DEFAULT_PORTFOLIO_SETTINGS: PortfolioSettings = {
-  resumeUrl: '',
-  resumeLabel: 'View / Print CV',
+  resumeUrl: '/Alexander-G-Banton-CV.pdf',
+  resumeLabel: 'Download CV',
   availabilityText: 'Open for Freelance',
   githubUrl: PROFILE.githubUrl,
   linkedinUrl: PROFILE.linkedinUrl,

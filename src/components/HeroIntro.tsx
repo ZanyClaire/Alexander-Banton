@@ -2,7 +2,7 @@ import { ArrowDownRight, FileDown, MessageSquare } from 'lucide-react';
 import { motion } from 'motion/react';
 import { HERO_DISCIPLINES, PROFILE } from '../data/seedProjects';
 import { PortfolioSettings } from '../types/portfolio';
-import { formatNumber } from '../utils/portfolio';
+import { formatNumber, resolveAssetUrl } from '../utils/portfolio';
 
 interface HeroIntroProps {
   totalViews: number;
@@ -19,6 +19,9 @@ export function HeroIntro({
   settings,
   onOpenResume,
 }: HeroIntroProps) {
+  const resumeHref = resolveAssetUrl(settings.resumeUrl || PROFILE.resumePdfUrl);
+  const isExternalResume = /^https?:\/\//i.test(resumeHref);
+
   return (
     <section
       id="top"
@@ -101,17 +104,23 @@ export function HeroIntro({
                 <ArrowDownRight className="h-4 w-4 text-blue-400" aria-hidden="true" />
               </a>
 
-              <button
-                type="button"
-                onClick={onOpenResume}
+              <a
+                href={resumeHref}
+                download={isExternalResume ? undefined : 'Alexander-G-Banton-CV.pdf'}
+                target={isExternalResume ? '_blank' : undefined}
+                rel={isExternalResume ? 'noopener noreferrer' : undefined}
                 className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-medium text-slate-300 hover:text-white transition-colors whitespace-nowrap shrink-0 min-h-[40px]"
               >
                 <FileDown className="h-3.5 w-3.5 text-blue-400" aria-hidden="true" />
-                <span>
-                  {settings.resumeUrl
-                    ? settings.resumeLabel || 'Download CV'
-                    : 'View / Print CV'}
-                </span>
+                <span>{settings.resumeLabel || 'Download CV'}</span>
+              </a>
+
+              <button
+                type="button"
+                onClick={onOpenResume}
+                className="inline-flex items-center rounded-full px-2 py-2 text-xs font-medium text-slate-400 hover:text-blue-300 underline-offset-4 hover:underline transition-colors whitespace-nowrap shrink-0 min-h-[40px]"
+              >
+                Preview CV
               </button>
             </div>
           </motion.div>

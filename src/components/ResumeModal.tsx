@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { ArrowUpRight, Printer, X } from 'lucide-react';
+import { FileDown, Printer, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { PROFILE, SKILL_GROUPS } from '../data/seedProjects';
 import { Milestone, PortfolioSettings, Project } from '../types/portfolio';
@@ -36,6 +36,8 @@ export function ResumeModal({
 
   const publishedProjects = projects.filter((p) => p.published).slice(0, 5);
   const publishedMilestones = milestones.filter((m) => m.published);
+  const pdfHref = resolveAssetUrl(settings.resumeUrl || PROFILE.resumePdfUrl);
+  const isExternalPdf = /^https?:\/\//i.test(pdfHref);
 
   return (
     <AnimatePresence>
@@ -66,29 +68,24 @@ export function ResumeModal({
               </p>
 
               <div className="flex items-center gap-2.5">
-                {settings.resumeUrl && (
-                  <a
-                    href={settings.resumeUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-full bg-[#2563EB] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1D4ED8] transition-colors min-h-[38px]"
-                  >
-                    <span>Open PDF File</span>
-                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </a>
-                )}
+                <a
+                  href={pdfHref}
+                  download={isExternalPdf ? undefined : 'Alexander-G-Banton-CV.pdf'}
+                  target={isExternalPdf ? '_blank' : undefined}
+                  rel={isExternalPdf ? 'noopener noreferrer' : undefined}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#2563EB] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1D4ED8] transition-colors min-h-[38px]"
+                >
+                  <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Download PDF</span>
+                </a>
 
                 <button
                   type="button"
                   onClick={() => window.print()}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition-colors min-h-[38px] ${
-                    settings.resumeUrl
-                      ? 'border border-white/15 bg-white/5 text-white hover:bg-white/10'
-                      : 'bg-[#2563EB] text-white hover:bg-[#1D4ED8]'
-                  }`}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-semibold text-white hover:bg-white/10 transition-colors min-h-[38px]"
                 >
                   <Printer className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Print / Save PDF</span>
+                  <span>Print</span>
                 </button>
 
                 <button
