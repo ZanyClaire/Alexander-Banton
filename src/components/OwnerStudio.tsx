@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { User } from 'firebase/auth';
 import { motion } from 'motion/react';
+import { OWNER_EMAIL } from '../data/seedProjects';
 import {
   AnalyticsSummary,
   Inquiry,
@@ -58,6 +59,7 @@ interface OwnerStudioProps {
   analytics: AnalyticsSummary;
   viewEvents: ViewEvent[];
   inquiries: Inquiry[];
+  inquiriesError?: string | null;
   onSignIn: () => Promise<void>;
   onSignOut: () => Promise<void>;
   onSeedCloudProjects: () => Promise<void>;
@@ -89,6 +91,7 @@ export function OwnerStudio({
   analytics,
   viewEvents,
   inquiries,
+  inquiriesError,
   onSignIn,
   onSignOut,
   onSeedCloudProjects,
@@ -143,12 +146,14 @@ export function OwnerStudio({
     setReplyingInquiryId(inq.id);
     setReplySubject(inq.subject.startsWith('Re:') ? inq.subject : `Re: ${inq.subject}`);
     setReplyBody(
-      `Hi ${inq.senderName},\n\nThank you for reaching out regarding "${inq.subject}".\n\n\n\nBest regards,\nAlexander G. Banton`
+      `Hi ${inq.senderName},\n\nThank you for reaching out regarding "${inq.subject}".\n\n\n\nBest regards,\nAlexander G. Banton\nAGB SOFTWARE`
     );
   };
 
   const handleSendViaGmail = (inq: Inquiry) => {
-    const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
+    const gmailUrl = `https://mail.google.com/mail/?authuser=${encodeURIComponent(
+      OWNER_EMAIL
+    )}&view=cm&fs=1&to=${encodeURIComponent(
       inq.senderEmail
     )}&su=${encodeURIComponent(replySubject)}&body=${encodeURIComponent(replyBody)}`;
     window.open(gmailUrl, '_blank', 'noopener,noreferrer');
@@ -615,8 +620,18 @@ export function OwnerStudio({
                   Visitor Inquiries
                 </h2>
                 <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                  Messages submitted from your public contact form (private to owner).
+                  Messages submitted from your public contact form (private to owner). Replies via
+                  Gmail compose from <span className="font-mono">{OWNER_EMAIL}</span>.
                 </p>
+
+                {inquiriesError && (
+                  <div
+                    role="alert"
+                    className="mt-4 rounded-xl border border-amber-500/40 bg-amber-950/30 px-4 py-3 text-xs leading-relaxed text-amber-200"
+                  >
+                    {inquiriesError}
+                  </div>
+                )}
 
                 {inquiries.length === 0 ? (
                   <p className="py-12 text-center text-sm text-slate-500 dark:text-slate-400">
@@ -634,12 +649,14 @@ export function OwnerStudio({
                             <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
                               <span>{inq.senderName}</span>
                               <span aria-hidden="true"> · </span>
-                              <a
-                                href={`mailto:${inq.senderEmail}`}
+                              <button
+                                type="button"
+                                onClick={() => handleOpenReply(inq)}
                                 className="text-blue-400 hover:underline"
+                                title="Open reply composer"
                               >
                                 {inq.senderEmail}
-                              </a>
+                              </button>
                               <span aria-hidden="true"> · </span>
                               <span>{formatRelativeDate(inq.createdAtMs)}</span>
                               <span aria-hidden="true"> · </span>
