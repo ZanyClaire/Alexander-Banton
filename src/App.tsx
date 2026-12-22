@@ -107,6 +107,7 @@ function PortfolioApp() {
   const [cloudAnalytics, setCloudAnalytics] = useState<AnalyticsSummary | null>(null);
   const [cloudViewEvents, setCloudViewEvents] = useState<ViewEvent[]>([]);
   const [cloudInquiries, setCloudInquiries] = useState<Inquiry[]>([]);
+  const [inquiriesError, setInquiriesError] = useState<string | null>(null);
 
   // Offline / initial starter display fallbacks (public showcase only)
   const [fallbackProjects, setFallbackProjects] = useState<Project[]>(SEED_PROJECTS);
@@ -204,6 +205,7 @@ function PortfolioApp() {
     if (!authReady || !isOwner) {
       setCloudViewEvents([]);
       setCloudInquiries([]);
+      setInquiriesError(null);
       return;
     }
 
@@ -213,15 +215,27 @@ function PortfolioApp() {
     );
 
     const unsubInquiries = subscribeInquiries(
-      (items) => setCloudInquiries(items),
-      (err) => console.warn('Inquiries listener notice:', err.message)
+      (items) => {
+        setCloudInquiries(items);
+        setInquiriesError(null);
+      },
+      (err) => {
+        console.warn('Inquiries listener notice:', err.message);
+        if (err.message.toLowerCase().includes('permission')) {
+          setInquiriesError(
+            `Firestore Rules are blocking ${user?.email ?? 'this account'} from reading Inquiries. Publish the updated firestore.rules in Firebase Console -> Firestore Database -> Rules to grant access.`
+          );
+        } else {
+          setInquiriesError('Unable to load inquiries from Firestore right now.');
+        }
+      }
     );
 
     return () => {
       unsubEvents();
       unsubInquiries();
     };
-  }, [authReady, isOwner]);
+  }, [authReady, isOwner, user?.email]);
 
   // Record a single portfolio visit per browser session (deferred after initial paint)
   useEffect(() => {
@@ -779,6 +793,7 @@ function PortfolioApp() {
                     analytics={effectiveAnalytics}
                     viewEvents={effectiveViewEvents}
                     inquiries={effectiveInquiries}
+                    inquiriesError={inquiriesError}
                     onSignIn={handleSignIn}
                     onSignOut={handleSignOut}
                     onSeedCloudProjects={seedStarterProjectsToCloud}

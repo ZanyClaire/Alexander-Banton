@@ -168,7 +168,11 @@ export function ContactSection({
 
             <div className="mt-6 space-y-2 border-t border-white/10 pt-5 text-sm">
               <a
-                href={`mailto:${PROFILE.email}`}
+                href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
+                  PROFILE.email
+                )}&su=${encodeURIComponent(`Project Inquiry — ${PROFILE.brandName}`)}`}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="flex items-center justify-between py-2 text-slate-200 hover:text-blue-400 transition-colors"
               >
                 <span className="inline-flex items-center gap-2 font-medium truncate">
