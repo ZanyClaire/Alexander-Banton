@@ -3,7 +3,7 @@
 ## 1. Data Invariants
 
 1. **Global Default-Deny**: Any path not explicitly matched under `/databases/{database}/documents` is denied for all reads and writes.
-2. **Verified Admin Boundary**: Owner mutations (`projects`, `milestones`, `settings/profile`, `inquiries` triage, `viewEvents` read/delete) require `request.auth != null && request.auth.token.email_verified == true` AND either the bootstrapped owner email (`alexanderbanton850@gmail.com`) or a trusted `/admins/{uid}` document.
+2. **Verified Admin Boundary**: Owner mutations (`projects`, `milestones`, `settings/profile`, `inquiries` triage, `viewEvents` read/delete) require `request.auth != null && request.auth.token.email_verified == true` AND either a bootstrapped owner email (`alexanderbanton.dev@gmail.com` or `alexanderbanton850@gmail.com`) or a trusted `/admins/{uid}` document.
 3. **Project Public & Monotonic Click Integrity**:
    - Visitors may read only published projects (`published == true`).
    - Visitors may increment `views`, `demoClicks`, or `repoClicks` by strictly `+1` on published projects, with `updatedAt == request.time`, and zero other mutated fields.
@@ -25,7 +25,7 @@
 ## 2. The "Dirty Dozen" Adversarial Payloads (Must All Be Rejected)
 
 1. **Ghost Field Shadow Update on Project**: `{ ...validProject, isVerified: true }` -> Rejected by `data.keys().hasOnly(...)`.
-2. **Unverified Admin Email Spoof**: `{ auth: { email: 'alexanderbanton850@gmail.com', email_verified: false } }` -> Rejected by `isVerifiedUser()`.
+2. **Unverified Admin Email Spoof**: `{ auth: { email: 'alexanderbanton.dev@gmail.com', email_verified: false } }` -> Rejected by `isVerifiedUser()`.
 3. **Oversized Document ID Poisoning**: `projectId = 'a'.repeat(200)` or `milestoneId = '../admin'` -> Rejected by `isValidId()`.
 4. **Arbitrary Views / Clicks Jump**: Visitor sets `views: existing.views + 500` or `demoClicks: 999` -> Rejected by monotonic `+1` action gate.
 5. **Cross-Field Piggyback on Public Click**: Visitor updates `demoClicks` AND `title` in one update -> Rejected by `affectedKeys().hasOnly(['demoClicks', 'updatedAt'])`.

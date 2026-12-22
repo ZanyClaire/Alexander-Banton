@@ -24,6 +24,7 @@ test('Firestore rules enforce default-deny safety net and rules_version 2', () =
 test('Firestore rules verify email_verified on admin email check (anti-spoofing)', () => {
   const rules = readActiveRules();
   assert.match(rules, /request\.auth\.token\.email_verified\s*==\s*true/);
+  assert.match(rules, /alexanderbanton\.dev@gmail\.com/);
   assert.match(rules, /alexanderbanton850@gmail\.com/);
 });
 

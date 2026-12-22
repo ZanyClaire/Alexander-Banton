@@ -17,7 +17,7 @@ import { ServicesSection } from './components/ServicesSection';
 import { TechTagCloud } from './components/TechTagCloud';
 import {
   DEFAULT_PORTFOLIO_SETTINGS,
-  OWNER_EMAIL,
+  OWNER_EMAILS,
   SEED_MILESTONES,
   SEED_PROJECTS,
 } from './data/seedProjects';
@@ -123,7 +123,10 @@ function PortfolioApp() {
   const visitRecordedRef = useRef(false);
 
   const isOwner = Boolean(
-    user && user.emailVerified && user.email?.toLowerCase() === OWNER_EMAIL.toLowerCase()
+    user &&
+      user.emailVerified &&
+      user.email &&
+      OWNER_EMAILS.some((email) => email.toLowerCase() === user.email?.toLowerCase())
   );
 
   // Ensure dark architectural class stays applied (canonical & og:url are authoritative in index.html)

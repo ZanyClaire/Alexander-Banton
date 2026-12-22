@@ -7,7 +7,11 @@ import {
   ViewEvent,
 } from '../types/portfolio';
 
-export const OWNER_EMAIL = 'alexanderbanton850@gmail.com';
+export const OWNER_EMAIL = 'alexanderbanton.dev@gmail.com';
+export const OWNER_EMAILS = [
+  'alexanderbanton.dev@gmail.com',
+  'alexanderbanton850@gmail.com',
+] as const;
 
 const ASSET_BASE =
   ((import.meta as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/').replace(/\/$/, '');
